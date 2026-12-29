@@ -19,13 +19,13 @@
 
   <XADC_En>Enabled</XADC_En>
 
-  <TargetFPGA>xc7k70t-fbg676/-3</TargetFPGA>
+  <TargetFPGA>xc7k160t-fbg676/-3</TargetFPGA>
 
   <Version>4.2</Version>
 
-  <SystemClock>Differential</SystemClock>
+  <SystemClock>No Buffer</SystemClock>
 
-  <ReferenceClock>Differential</ReferenceClock>
+  <ReferenceClock>No Buffer</ReferenceClock>
 
   <SysResetPolarity>ACTIVE LOW</SysResetPolarity>
 
@@ -42,7 +42,7 @@
     <TimePeriod>2000</TimePeriod>
     <VccAuxIO>1.8V</VccAuxIO>
     <PHYRatio>4:1</PHYRatio>
-    <InputClkFreq>500</InputClkFreq>
+    <InputClkFreq>200</InputClkFreq>
     <UIExtraClocks>0</UIExtraClocks>
     <MMCM_VCO>1000</MMCM_VCO>
     <MMCMClkOut0> 1.000</MMCMClkOut0>
@@ -64,15 +64,13 @@
     <MemoryVoltage>1.5V</MemoryVoltage>
     <UserMemoryAddressMap>BANK_ROW_COLUMN</UserMemoryAddressMap>
     <BankSelection>
-      <Bank T0="DQ[0-7]" T1="DQ[8-15]" T2="DQ[16-23]" T3="DQ[24-31]" name="15"/>
-      <Bank T1="Address/Ctrl-0" T2="Address/Ctrl-1" T3="Address/Ctrl-2" name="14"/>
-      <Bank T0="DQ[32-39]" T1="DQ[40-47]" T2="DQ[48-55]" T3="DQ[56-63]" name="13"/>
+      <Bank T0="DQ[0-7]" T1="DQ[8-15]" T2="DQ[16-23]" T3="DQ[24-31]" name="32"/>
+      <Bank T0="Address/Ctrl-0" T1="Address/Ctrl-1" T2="Address/Ctrl-2" name="33"/>
+      <Bank T0="DQ[32-39]" T1="DQ[40-47]" T2="DQ[48-55]" T3="DQ[56-63]" name="34"/>
     </BankSelection>
     <Reference_Clock>
-      <Pin Bank="16" PADName="C12/C11(CC_P/N)" name="clk_ref_p/n"/>
     </Reference_Clock>
     <System_Clock>
-      <Pin Bank="14" PADName="G22/F23(CC_P/N)" name="sys_clk_p/n"/>
     </System_Clock>
     <System_Control>
       <Pin Bank="Select Bank" PADName="No connect" name="sys_rst"/>
