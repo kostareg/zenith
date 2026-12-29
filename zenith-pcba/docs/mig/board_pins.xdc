@@ -1,0 +1,37 @@
+# Non-DDR3 pins of U1 (XC7K160T-FBG676). Generated from the schematic design.
+set_property CFGBVS VCCO [current_design]
+set_property CONFIG_VOLTAGE 3.3 [current_design]
+
+set_property -dict {PACKAGE_PIN C16 IOSTANDARD LVCMOS33} [get_ports ps1_1]
+set_property -dict {PACKAGE_PIN B16 IOSTANDARD LVCMOS33} [get_ports ps1_5]
+set_property -dict {PACKAGE_PIN A18 IOSTANDARD LVCMOS33} [get_ports ps2_1]
+set_property -dict {PACKAGE_PIN A19 IOSTANDARD LVCMOS33} [get_ports ps2_5]
+set_property -dict {PACKAGE_PIN K25 IOSTANDARD LVCMOS33} [get_ports sd_clk]
+set_property -dict {PACKAGE_PIN K26 IOSTANDARD LVCMOS33} [get_ports sd_cmd]
+set_property -dict {PACKAGE_PIN R26 IOSTANDARD LVCMOS33} [get_ports sd_d0]
+set_property -dict {PACKAGE_PIN P26 IOSTANDARD LVCMOS33} [get_ports sd_d1]
+set_property -dict {PACKAGE_PIN M25 IOSTANDARD LVCMOS33} [get_ports sd_d2]
+set_property -dict {PACKAGE_PIN L25 IOSTANDARD LVCMOS33} [get_ports sd_d3]
+set_property -dict {PACKAGE_PIN P24 IOSTANDARD LVCMOS33} [get_ports sd_det]
+set_property -dict {PACKAGE_PIN V22 IOSTANDARD LVCMOS33} [get_ports spd_scl]
+set_property -dict {PACKAGE_PIN U22 IOSTANDARD LVCMOS33} [get_ports spd_sda]
+set_property -dict {PACKAGE_PIN N24 IOSTANDARD LVCMOS33} [get_ports uart_rx]
+set_property -dict {PACKAGE_PIN N26 IOSTANDARD LVCMOS33} [get_ports uart_tx]
+set_property -dict {PACKAGE_PIN H13 IOSTANDARD LVCMOS33} [get_ports vga_b0]
+set_property -dict {PACKAGE_PIN J11 IOSTANDARD LVCMOS33} [get_ports vga_b1]
+set_property -dict {PACKAGE_PIN G10 IOSTANDARD LVCMOS33} [get_ports vga_g0]
+set_property -dict {PACKAGE_PIN G9 IOSTANDARD LVCMOS33} [get_ports vga_g1]
+set_property -dict {PACKAGE_PIN J13 IOSTANDARD LVCMOS33} [get_ports vga_g2]
+set_property -dict {PACKAGE_PIN J10 IOSTANDARD LVCMOS33} [get_ports vga_hs]
+set_property -dict {PACKAGE_PIN H9 IOSTANDARD LVCMOS33} [get_ports vga_r0]
+set_property -dict {PACKAGE_PIN H8 IOSTANDARD LVCMOS33} [get_ports vga_r1]
+set_property -dict {PACKAGE_PIN G14 IOSTANDARD LVCMOS33} [get_ports vga_scl]
+set_property -dict {PACKAGE_PIN H12 IOSTANDARD LVCMOS33} [get_ports vga_sda]
+set_property -dict {PACKAGE_PIN H14 IOSTANDARD LVCMOS33} [get_ports vga_vs]
+
+# 200 MHz oscillator (Y1), LVDS, AC coupled. The controller takes a buffered clock:
+#   IBUFDS (DIFF_TERM="FALSE") -> BUFG -> both sys_clk_i and clk_ref_i of mig_7series_0.
+# The top level must use the port names sys_clk_p / sys_clk_n, and needs:
+#   create_clock -period 5.000 [get_ports sys_clk_p]
+set_property -quiet -dict {PACKAGE_PIN AB11 IOSTANDARD DIFF_SSTL15} [get_ports -quiet sys_clk_p]
+set_property -quiet -dict {PACKAGE_PIN AC11 IOSTANDARD DIFF_SSTL15} [get_ports -quiet sys_clk_n]

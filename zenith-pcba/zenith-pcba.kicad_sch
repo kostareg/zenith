@@ -235,6 +235,69 @@
 			)
 		)
 	)
+	(sheet
+    (at 25.4 205.74)
+    (size 50.8 25.4)
+    (fields_autoplaced yes)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0.0))
+    (uuid "77b6ecff-80e9-4d2e-9443-779755c23880")
+    (property "Sheetname" "Power"
+      (at 25.4 205.10500000000002 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "power.kicad_sch"
+      (at 25.4 231.775 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "zenith-pcba"
+        (path "/998c5703-2ef0-4484-8ced-1d53dcc65d39" (page "7"))
+      )
+    )
+  )
+	(sheet
+    (at 88.9 205.74)
+    (size 50.8 25.4)
+    (fields_autoplaced yes)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0.0))
+    (uuid "fba9ba7d-0611-44fa-8042-793f032a8328")
+    (property "Sheetname" "FPGA support"
+      (at 88.9 205.10500000000002 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "fpga_support.kicad_sch"
+      (at 88.9 231.775 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "zenith-pcba"
+        (path "/998c5703-2ef0-4484-8ced-1d53dcc65d39" (page "8"))
+      )
+    )
+  )
+	(sheet
+    (at 152.4 205.74)
+    (size 50.8 25.4)
+    (fields_autoplaced yes)
+    (stroke (width 0.1524) (type solid))
+    (fill (color 0 0 0 0.0))
+    (uuid "b17f7231-dacd-4b0a-8cc1-b883f3542a86")
+    (property "Sheetname" "Decoupling"
+      (at 152.4 205.10500000000002 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheetfile" "decoupling.kicad_sch"
+      (at 152.4 231.775 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+    (instances
+      (project "zenith-pcba"
+        (path "/998c5703-2ef0-4484-8ced-1d53dcc65d39" (page "9"))
+      )
+    )
+  )
 	(sheet_instances
 		(path "/"
 			(page "1")

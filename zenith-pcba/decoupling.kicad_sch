@@ -1,0 +1,4951 @@
+(kicad_sch
+	(version 20250610)
+	(generator "konnect")
+	(generator_version "10.0")
+	(uuid "c8031989-42a2-4428-b9fc-746ba3d50327")
+	(paper "A2")
+	(lib_symbols
+		(symbol "Device:C_Polarized"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C_Polarized"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Polarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "CP_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_Polarized_0_1"
+				(rectangle
+					(start -2.286 0.508)
+					(end 2.286 1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 2.286)
+						(xy -0.762 2.286)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 2.794)
+						(xy -1.27 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 2.286 -0.508)
+					(end -2.286 -1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "C_Polarized_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762)
+						(xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762)
+						(xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(wire
+		(pts
+			(xy 50.8 46.99)
+			(xy 50.8 44.45)
+		)
+		(uuid "8716d569-d2e4-40e0-a7b1-73c0089b7119")
+	)
+	(wire
+		(pts
+			(xy 50.8 54.61)
+			(xy 50.8 57.15)
+		)
+		(uuid "39f00574-42f8-4572-aae1-852b7009679b")
+	)
+	(wire
+		(pts
+			(xy 91.44 46.99)
+			(xy 91.44 44.45)
+		)
+		(uuid "2a2b2123-4508-4312-9a6c-1d7cae79314f")
+	)
+	(wire
+		(pts
+			(xy 91.44 54.61)
+			(xy 91.44 57.15)
+		)
+		(uuid "48816258-14f2-4e2c-a907-ba796aa4e1ca")
+	)
+	(wire
+		(pts
+			(xy 132.08 46.99)
+			(xy 132.08 44.45)
+		)
+		(uuid "49bed28e-aa81-4f85-b4a9-4da3b5a1d034")
+	)
+	(wire
+		(pts
+			(xy 132.08 54.61)
+			(xy 132.08 57.15)
+		)
+		(uuid "b94a0a79-1be1-4ebd-9d83-09b30ff9468b")
+	)
+	(wire
+		(pts
+			(xy 172.72 46.99)
+			(xy 172.72 44.45)
+		)
+		(uuid "ffced945-7f1b-4f31-9428-7a869724ba8e")
+	)
+	(wire
+		(pts
+			(xy 172.72 54.61)
+			(xy 172.72 57.15)
+		)
+		(uuid "f18db2e4-209c-488b-969f-76b54a626022")
+	)
+	(wire
+		(pts
+			(xy 213.36 46.99)
+			(xy 213.36 44.45)
+		)
+		(uuid "622f20c5-5b80-4937-8eb6-4f147a68884e")
+	)
+	(wire
+		(pts
+			(xy 213.36 54.61)
+			(xy 213.36 57.15)
+		)
+		(uuid "ce48814e-fccc-4df2-bff0-0bdac3fbffd5")
+	)
+	(wire
+		(pts
+			(xy 254 46.99)
+			(xy 254 44.45)
+		)
+		(uuid "e1afb170-bbba-4bb1-abd4-af67756f5a94")
+	)
+	(wire
+		(pts
+			(xy 254 54.61)
+			(xy 254 57.15)
+		)
+		(uuid "ac9f86e7-741e-4432-8659-e1521e3751b8")
+	)
+	(wire
+		(pts
+			(xy 294.64 46.99)
+			(xy 294.64 44.45)
+		)
+		(uuid "f0e3dd73-00a6-4b8a-8227-302866539024")
+	)
+	(wire
+		(pts
+			(xy 294.64 54.61)
+			(xy 294.64 57.15)
+		)
+		(uuid "f37a548f-3542-4085-b248-262223dac75a")
+	)
+	(wire
+		(pts
+			(xy 335.28 46.99)
+			(xy 335.28 44.45)
+		)
+		(uuid "36e8bf29-c570-42be-af5b-e71c4602d7fc")
+	)
+	(wire
+		(pts
+			(xy 335.28 54.61)
+			(xy 335.28 57.15)
+		)
+		(uuid "7a95d69e-ea0b-4627-a2b5-0294c6c4bfd5")
+	)
+	(wire
+		(pts
+			(xy 375.92 46.99)
+			(xy 375.92 44.45)
+		)
+		(uuid "761a90b3-d16e-464d-8217-90dbfa362a83")
+	)
+	(wire
+		(pts
+			(xy 375.92 54.61)
+			(xy 375.92 57.15)
+		)
+		(uuid "18a5dcf4-ed8b-4df5-a298-477091fd6081")
+	)
+	(wire
+		(pts
+			(xy 416.56 46.99)
+			(xy 416.56 44.45)
+		)
+		(uuid "1244da33-d2a3-4142-a87c-86b4ac0c72f9")
+	)
+	(wire
+		(pts
+			(xy 416.56 54.61)
+			(xy 416.56 57.15)
+		)
+		(uuid "5e76d17f-a286-4386-ab6a-74944aa1aeac")
+	)
+	(wire
+		(pts
+			(xy 457.2 46.99)
+			(xy 457.2 44.45)
+		)
+		(uuid "43090f2e-75db-43dc-b28f-6401c6d2ccd9")
+	)
+	(wire
+		(pts
+			(xy 457.2 54.61)
+			(xy 457.2 57.15)
+		)
+		(uuid "bbe3cde7-f67b-4d6e-8601-8681cfeacc96")
+	)
+	(wire
+		(pts
+			(xy 497.84 46.99)
+			(xy 497.84 44.45)
+		)
+		(uuid "f64382bd-8f98-4ee1-afb7-c03dc4d12a1f")
+	)
+	(wire
+		(pts
+			(xy 497.84 54.61)
+			(xy 497.84 57.15)
+		)
+		(uuid "61a4ae24-ddcb-49cc-95f3-6aaae71ffa7e")
+	)
+	(wire
+		(pts
+			(xy 50.8 85.09)
+			(xy 50.8 82.55)
+		)
+		(uuid "6b1f3785-d6e1-4eb7-98bd-f8812021566f")
+	)
+	(wire
+		(pts
+			(xy 50.8 92.71)
+			(xy 50.8 95.25)
+		)
+		(uuid "4e293e4a-1403-4607-8f93-fe7abf22c8e1")
+	)
+	(wire
+		(pts
+			(xy 91.44 85.09)
+			(xy 91.44 82.55)
+		)
+		(uuid "df534848-cbd2-4aa9-b9c6-faa69a53132d")
+	)
+	(wire
+		(pts
+			(xy 91.44 92.71)
+			(xy 91.44 95.25)
+		)
+		(uuid "2126ebb1-73ff-4d83-bde0-3dc77685d098")
+	)
+	(wire
+		(pts
+			(xy 132.08 85.09)
+			(xy 132.08 82.55)
+		)
+		(uuid "09811c83-ce25-45fe-835b-ba4c0fb23d8b")
+	)
+	(wire
+		(pts
+			(xy 132.08 92.71)
+			(xy 132.08 95.25)
+		)
+		(uuid "dfae7d25-2fbd-4567-beb3-8d0ed95fdeb7")
+	)
+	(wire
+		(pts
+			(xy 172.72 85.09)
+			(xy 172.72 82.55)
+		)
+		(uuid "2e301ef0-261a-45d5-a016-2c9900e49f1e")
+	)
+	(wire
+		(pts
+			(xy 172.72 92.71)
+			(xy 172.72 95.25)
+		)
+		(uuid "8df1517a-8bbb-4cf7-b07b-78831694fd88")
+	)
+	(wire
+		(pts
+			(xy 213.36 85.09)
+			(xy 213.36 82.55)
+		)
+		(uuid "cfc45f8b-0850-40c6-b961-247b2afdf2c0")
+	)
+	(wire
+		(pts
+			(xy 213.36 92.71)
+			(xy 213.36 95.25)
+		)
+		(uuid "db524be9-2b2b-427c-9390-7d5f5b02f305")
+	)
+	(wire
+		(pts
+			(xy 254 85.09)
+			(xy 254 82.55)
+		)
+		(uuid "39b4dad2-27ea-46c2-ac80-064d958c4f83")
+	)
+	(wire
+		(pts
+			(xy 254 92.71)
+			(xy 254 95.25)
+		)
+		(uuid "93d8bbfb-fe24-45a9-93b0-d54e48d5db83")
+	)
+	(wire
+		(pts
+			(xy 294.64 85.09)
+			(xy 294.64 82.55)
+		)
+		(uuid "dde4663f-01b1-40b0-aefc-9933f7b910bf")
+	)
+	(wire
+		(pts
+			(xy 294.64 92.71)
+			(xy 294.64 95.25)
+		)
+		(uuid "30d6e005-eb33-4a97-8980-2a385e6da346")
+	)
+	(wire
+		(pts
+			(xy 335.28 85.09)
+			(xy 335.28 82.55)
+		)
+		(uuid "13e368c8-acf1-4365-9a43-6e0bbac5c70e")
+	)
+	(wire
+		(pts
+			(xy 335.28 92.71)
+			(xy 335.28 95.25)
+		)
+		(uuid "ed9632f9-36a4-4d72-978e-a0f61a9cee13")
+	)
+	(wire
+		(pts
+			(xy 375.92 85.09)
+			(xy 375.92 82.55)
+		)
+		(uuid "d5fdade2-4945-4149-912d-0ba492f85458")
+	)
+	(wire
+		(pts
+			(xy 375.92 92.71)
+			(xy 375.92 95.25)
+		)
+		(uuid "e2b23e9c-1d4e-484e-a004-fb2cfa8f0f1f")
+	)
+	(wire
+		(pts
+			(xy 416.56 85.09)
+			(xy 416.56 82.55)
+		)
+		(uuid "729f8f22-7b70-4d57-ad02-f0e0f8ea9f59")
+	)
+	(wire
+		(pts
+			(xy 416.56 92.71)
+			(xy 416.56 95.25)
+		)
+		(uuid "60635cc5-770d-4937-a97c-58bdd02ac1ae")
+	)
+	(wire
+		(pts
+			(xy 457.2 85.09)
+			(xy 457.2 82.55)
+		)
+		(uuid "8b1d4629-d633-49e8-b9d5-c70b4d43be6f")
+	)
+	(wire
+		(pts
+			(xy 457.2 92.71)
+			(xy 457.2 95.25)
+		)
+		(uuid "3fc22b10-0c94-4aee-9dc4-db93e876ed1d")
+	)
+	(wire
+		(pts
+			(xy 497.84 85.09)
+			(xy 497.84 82.55)
+		)
+		(uuid "d8442ab7-5d3f-4870-b43c-7ceeef66703f")
+	)
+	(wire
+		(pts
+			(xy 497.84 92.71)
+			(xy 497.84 95.25)
+		)
+		(uuid "d211a39f-0bea-4588-9e6d-5f8f4b1f1adb")
+	)
+	(wire
+		(pts
+			(xy 50.8 123.19)
+			(xy 50.8 120.65)
+		)
+		(uuid "73e4bf2c-ec0d-48de-88a8-4a3f45c312ba")
+	)
+	(wire
+		(pts
+			(xy 50.8 130.81)
+			(xy 50.8 133.35)
+		)
+		(uuid "49076263-043d-4c84-b7e7-70eb9d5a5373")
+	)
+	(wire
+		(pts
+			(xy 91.44 123.19)
+			(xy 91.44 120.65)
+		)
+		(uuid "0c72c054-c442-4a85-8c5f-c659d680b6aa")
+	)
+	(wire
+		(pts
+			(xy 91.44 130.81)
+			(xy 91.44 133.35)
+		)
+		(uuid "e003bfa7-bc70-4ce6-9f27-b6674e00e82c")
+	)
+	(wire
+		(pts
+			(xy 132.08 123.19)
+			(xy 132.08 120.65)
+		)
+		(uuid "8fed2ba0-2546-4359-93c6-8ca724d5d791")
+	)
+	(wire
+		(pts
+			(xy 132.08 130.81)
+			(xy 132.08 133.35)
+		)
+		(uuid "02018151-ba1a-49c4-9b41-d166b9c6f75f")
+	)
+	(wire
+		(pts
+			(xy 172.72 123.19)
+			(xy 172.72 120.65)
+		)
+		(uuid "b931440a-b8ba-41cb-9d28-56b0f42037a9")
+	)
+	(wire
+		(pts
+			(xy 172.72 130.81)
+			(xy 172.72 133.35)
+		)
+		(uuid "7d3bbf4d-dd21-4da0-95a4-7a7a7379b78f")
+	)
+	(wire
+		(pts
+			(xy 213.36 123.19)
+			(xy 213.36 120.65)
+		)
+		(uuid "9a6857e6-6971-4867-8e26-584fb3735e36")
+	)
+	(wire
+		(pts
+			(xy 213.36 130.81)
+			(xy 213.36 133.35)
+		)
+		(uuid "132605c1-db23-4a2e-873a-caee35aca3ed")
+	)
+	(wire
+		(pts
+			(xy 254 123.19)
+			(xy 254 120.65)
+		)
+		(uuid "a9bacfbf-f778-4d0f-8b90-1a67eab228fe")
+	)
+	(wire
+		(pts
+			(xy 254 130.81)
+			(xy 254 133.35)
+		)
+		(uuid "55254ef4-344e-4f1b-a4d8-d883c83133f7")
+	)
+	(wire
+		(pts
+			(xy 294.64 123.19)
+			(xy 294.64 120.65)
+		)
+		(uuid "61439b0f-0e91-4909-aab8-c25075bee34e")
+	)
+	(wire
+		(pts
+			(xy 294.64 130.81)
+			(xy 294.64 133.35)
+		)
+		(uuid "4adbc48e-3bca-48a9-b104-c9124ddde81a")
+	)
+	(wire
+		(pts
+			(xy 335.28 123.19)
+			(xy 335.28 120.65)
+		)
+		(uuid "96668958-357d-42cd-8cd1-0a870803310f")
+	)
+	(wire
+		(pts
+			(xy 335.28 130.81)
+			(xy 335.28 133.35)
+		)
+		(uuid "bb140ce3-c0d6-4bc8-bc4f-df6f88d8b92e")
+	)
+	(wire
+		(pts
+			(xy 375.92 123.19)
+			(xy 375.92 120.65)
+		)
+		(uuid "a0de7356-fcf6-44ce-a089-920dc0f2bf16")
+	)
+	(wire
+		(pts
+			(xy 375.92 130.81)
+			(xy 375.92 133.35)
+		)
+		(uuid "497d230e-3f46-4177-8afc-327ad1051c36")
+	)
+	(wire
+		(pts
+			(xy 416.56 123.19)
+			(xy 416.56 120.65)
+		)
+		(uuid "9678c58e-8592-4fdf-a7cf-db76b7ee0f61")
+	)
+	(wire
+		(pts
+			(xy 416.56 130.81)
+			(xy 416.56 133.35)
+		)
+		(uuid "1b78ab2f-ff46-456c-ab33-249982a7b674")
+	)
+	(wire
+		(pts
+			(xy 457.2 123.19)
+			(xy 457.2 120.65)
+		)
+		(uuid "e5125ceb-7162-4ae1-89d0-72df0814c68f")
+	)
+	(wire
+		(pts
+			(xy 457.2 130.81)
+			(xy 457.2 133.35)
+		)
+		(uuid "23c28455-2ee2-4e6b-bce6-0cc765cd036f")
+	)
+	(wire
+		(pts
+			(xy 497.84 123.19)
+			(xy 497.84 120.65)
+		)
+		(uuid "3b6bbcce-1c18-4158-8d52-c5d8d33ee263")
+	)
+	(wire
+		(pts
+			(xy 497.84 130.81)
+			(xy 497.84 133.35)
+		)
+		(uuid "ad2006c3-3fdb-4402-b940-298ca4796a19")
+	)
+	(wire
+		(pts
+			(xy 50.8 161.29)
+			(xy 50.8 158.75)
+		)
+		(uuid "35f0d588-71b3-44b6-a7af-6a440378146e")
+	)
+	(wire
+		(pts
+			(xy 50.8 168.91)
+			(xy 50.8 171.45)
+		)
+		(uuid "850d3475-ed85-438b-86e4-7ff7f7d0bd8a")
+	)
+	(wire
+		(pts
+			(xy 91.44 161.29)
+			(xy 91.44 158.75)
+		)
+		(uuid "da1bfdeb-50b4-4df2-9606-343d88632a65")
+	)
+	(wire
+		(pts
+			(xy 91.44 168.91)
+			(xy 91.44 171.45)
+		)
+		(uuid "326459b3-f28b-4361-ba10-b57aa9927444")
+	)
+	(wire
+		(pts
+			(xy 132.08 161.29)
+			(xy 132.08 158.75)
+		)
+		(uuid "d5d71f28-fb19-4cf4-bc10-ec134f49febf")
+	)
+	(wire
+		(pts
+			(xy 132.08 168.91)
+			(xy 132.08 171.45)
+		)
+		(uuid "4bc3db56-306e-48d0-a468-c5419eff718a")
+	)
+	(wire
+		(pts
+			(xy 172.72 161.29)
+			(xy 172.72 158.75)
+		)
+		(uuid "fd7ee505-0aed-46e0-a15c-a1cf2f292fbc")
+	)
+	(wire
+		(pts
+			(xy 172.72 168.91)
+			(xy 172.72 171.45)
+		)
+		(uuid "6e4825f6-80d9-4573-bd10-617cd05c0a66")
+	)
+	(wire
+		(pts
+			(xy 213.36 161.29)
+			(xy 213.36 158.75)
+		)
+		(uuid "9d7d363b-c221-43ff-8224-1ab8dd29cd36")
+	)
+	(wire
+		(pts
+			(xy 213.36 168.91)
+			(xy 213.36 171.45)
+		)
+		(uuid "79e491bf-7aee-48c8-884a-2e186fc8fe14")
+	)
+	(wire
+		(pts
+			(xy 254 161.29)
+			(xy 254 158.75)
+		)
+		(uuid "5609568e-2978-4cb3-be56-b59ddbaf778d")
+	)
+	(wire
+		(pts
+			(xy 254 168.91)
+			(xy 254 171.45)
+		)
+		(uuid "490e461e-baca-4436-b277-4c63fa857245")
+	)
+	(wire
+		(pts
+			(xy 294.64 161.29)
+			(xy 294.64 158.75)
+		)
+		(uuid "2b904aa0-9973-4743-bf0c-591b267d335e")
+	)
+	(wire
+		(pts
+			(xy 294.64 168.91)
+			(xy 294.64 171.45)
+		)
+		(uuid "58f87a2f-1934-4929-9813-c8cd51b69463")
+	)
+	(wire
+		(pts
+			(xy 335.28 161.29)
+			(xy 335.28 158.75)
+		)
+		(uuid "c9eb1c1c-0953-458c-a8c4-2b8d052c5f97")
+	)
+	(wire
+		(pts
+			(xy 335.28 168.91)
+			(xy 335.28 171.45)
+		)
+		(uuid "bdcd8439-b045-4820-a1a7-1cfa27eb17fd")
+	)
+	(wire
+		(pts
+			(xy 375.92 161.29)
+			(xy 375.92 158.75)
+		)
+		(uuid "d7bc3101-00bd-476b-9b40-47c7a71afdac")
+	)
+	(wire
+		(pts
+			(xy 375.92 168.91)
+			(xy 375.92 171.45)
+		)
+		(uuid "72996d45-a1c3-4d85-a446-96c91a5723ce")
+	)
+	(wire
+		(pts
+			(xy 416.56 161.29)
+			(xy 416.56 158.75)
+		)
+		(uuid "dfc5fc32-0f34-47c7-9ed9-e1fa358fa5b3")
+	)
+	(wire
+		(pts
+			(xy 416.56 168.91)
+			(xy 416.56 171.45)
+		)
+		(uuid "c10f22db-7e3b-40bd-b094-f691625d50d2")
+	)
+	(wire
+		(pts
+			(xy 457.2 161.29)
+			(xy 457.2 158.75)
+		)
+		(uuid "7c9bc03a-c167-4183-8246-1dfc0184f95d")
+	)
+	(wire
+		(pts
+			(xy 457.2 168.91)
+			(xy 457.2 171.45)
+		)
+		(uuid "abf1d346-845b-4af4-94c4-4af6a55a0a40")
+	)
+	(global_label "VCC1.0"
+		(shape input)
+		(at 50.8 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2f56205b-b4fd-48fa-aed4-d53dda9ce4c0")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 50.8 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e87971e7-f985-4f71-96ce-45923860af53")
+	)
+	(global_label "VCC1.0"
+		(shape input)
+		(at 91.44 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "51458560-3b93-407b-b850-50116a2598bf")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 91.44 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e9f70316-3f5e-423d-955f-62fa99ff27f2")
+	)
+	(global_label "VCC1.0"
+		(shape input)
+		(at 132.08 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "c7549c60-9652-4b78-99ba-e046234d597d")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 132.08 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4c104191-db67-4712-a167-116fa9075c48")
+	)
+	(global_label "VCC1.0"
+		(shape input)
+		(at 172.72 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "87995707-9088-4c5e-a1b1-a94ceff08bee")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 172.72 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "60d52887-9fd3-4cb6-87bd-e292a8f5c247")
+	)
+	(global_label "VCC1.0"
+		(shape input)
+		(at 213.36 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9f672222-15ac-4513-918e-0a7f140c3a96")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 213.36 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "82bea2a3-f2b5-45c6-bba0-b46ee4a99514")
+	)
+	(global_label "VCC1.0"
+		(shape input)
+		(at 254 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "932d4fb9-51b2-4c06-b942-20e97e9c9e33")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 254 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "c579f411-32b0-40e5-a77e-0644d835844f")
+	)
+	(global_label "VCC1.8"
+		(shape input)
+		(at 294.64 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "132633d6-f4ea-4e10-b704-f1de7cfa5d57")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 294.64 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "fb7742be-9b72-411b-bc2e-1994068ccabf")
+	)
+	(global_label "VCC1.8"
+		(shape input)
+		(at 335.28 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "fbd62ac1-33b7-481d-8810-8b0fd67f2a0a")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 335.28 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "78803983-740b-4437-b07f-eb1e7a5aaa3e")
+	)
+	(global_label "VCC1.8"
+		(shape input)
+		(at 375.92 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "150d0669-4b4f-4c2b-89fb-2d7fbec8277f")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 375.92 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0bcd1cbb-0702-4ca8-83b6-c790e5bde7b9")
+	)
+	(global_label "VCC1.8"
+		(shape input)
+		(at 416.56 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "70ede988-2fc4-4438-bd86-fdebc9e0f7d1")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 416.56 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "68c5b81c-ce02-4370-9314-60f439b1980c")
+	)
+	(global_label "VCC1.8"
+		(shape input)
+		(at 457.2 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "30454cbc-e329-4863-a5b3-9cd29734e637")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 457.2 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "676acf8c-98a4-4007-a5c7-056460c93742")
+	)
+	(global_label "VCC1.8"
+		(shape input)
+		(at 497.84 44.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "c9ad2acf-d838-4483-af78-263a35e0a2f6")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 497.84 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1b605a4c-ce04-4d0d-8d43-7ef1b28869a4")
+	)
+	(global_label "VCC1.8"
+		(shape input)
+		(at 50.8 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6e0cc4fa-ad4a-470c-8bbf-624b8727322a")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 50.8 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b34eb9b5-bac5-4ada-b6dd-0b2e2d103ce2")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 91.44 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7c7224f9-d317-43a6-ad9b-bdae2014bb11")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 91.44 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4424b870-f0de-4bf0-8297-efea8ba5af55")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 132.08 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "22a4d729-a873-41ad-97f2-a97efd73ea8b")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 132.08 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3bd66645-dd79-4d2e-8af3-8c40583ba8b7")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 172.72 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5f13420d-b0ce-44ee-a1bb-61e48e849cc7")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 172.72 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2716feb0-378a-4893-b241-d2e76474c1ff")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 213.36 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "236efbf0-23f1-4c78-8621-9c8c7650c83a")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 213.36 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8e136276-023b-41c7-955f-c693af8db2b3")
+	)
+	(global_label "VCC1.8"
+		(shape input)
+		(at 254 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3ad36b5c-12f7-4ccd-bd49-3f0c22e82394")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 254 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1184d284-286d-4d4a-bab0-6dc6f7a69a3e")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 294.64 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1f2b3506-9fb0-4857-becf-8c798f8aacb4")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 294.64 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9fbb7e3b-a4f7-41fa-967c-fa1fc67a9b70")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 335.28 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9a146f64-b6ee-4a2a-a7f5-260af3b2a7b1")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 335.28 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d512f148-e543-4854-90d4-735cf1848b48")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 375.92 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "98765d9b-710c-4e9d-bcff-59c2b615671b")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 375.92 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8844ade2-92d6-4233-8bdc-b9cc944c4a20")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 416.56 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f56389b8-ac97-4b0e-9b0c-846e7adb9e28")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 416.56 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "fcfb6502-d533-42fc-a828-d899c4237150")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 457.2 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "397b4df5-941a-49c1-a7c3-cbce3fc0e716")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 457.2 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5e548c00-de7e-445a-a61c-8b8ca07423cc")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 497.84 82.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5c568c7d-47cd-47cd-aae4-1fc48e5be3e7")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 497.84 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "61cc1477-dff2-419e-bf5c-2728f734bb14")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 50.8 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f9769a24-715e-4d5b-b456-b9bb0fc8fcae")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 50.8 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2158d1f3-1500-4661-b1f6-bbba0423a731")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 91.44 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f16fa981-eb74-4832-936c-284f30a577c3")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 91.44 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "64a42b65-1770-46c4-be4d-54ec3a50873f")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 132.08 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7679c806-9b87-44ec-8905-4ec8dde4df9b")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 132.08 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2fdfffea-0640-4c8d-915f-e759ae7dc376")
+	)
+	(global_label "VCC1.5"
+		(shape input)
+		(at 172.72 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8993a929-f519-4cea-a316-6f7970ad44bc")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 172.72 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9431549f-f93a-4d82-a815-2b88ceb821a3")
+	)
+	(global_label "VTT"
+		(shape input)
+		(at 213.36 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "abddf779-a561-414d-9163-e2f21f6cf2aa")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 213.36 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f38b1912-8419-46f4-a4f7-cdac1cc58b1c")
+	)
+	(global_label "VTT"
+		(shape input)
+		(at 254 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5827ed95-87f0-4ff0-8a19-bd705bd97f7b")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 254 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "022f3dda-c904-487b-9b43-5320e07ea458")
+	)
+	(global_label "VTT"
+		(shape input)
+		(at 294.64 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "bd191a01-53f7-43e0-bd69-e08b65b55d6f")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 294.64 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5947f5e8-a58c-4bd3-8bcf-58a7740ab68c")
+	)
+	(global_label "DDR_VREF"
+		(shape input)
+		(at 335.28 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "bdc55a93-ed26-4a7f-be55-b94149442c52")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 335.28 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "267a934b-4b74-4d05-b657-fe966ad1e47a")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 375.92 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "dfe54da8-3020-4635-b9cc-cae460ee6680")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 375.92 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "61073123-ec89-4b38-b7d8-5fef3e817d99")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 416.56 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "edb04c32-9e79-4c73-990f-0fed03c710f8")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 416.56 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "dac16596-dd62-43c2-9b22-6cbe481debc7")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 457.2 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1a0b626e-332f-4fad-8b25-5e9525409b90")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 457.2 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9599b5e4-1c38-4c8b-8451-e2452035403b")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 497.84 120.65 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "efa670ad-5768-42fd-841e-4748a967a09c")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 497.84 133.35 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e07905b0-2d87-4d45-a30c-5e5c587bff9c")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 50.8 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "92eee945-6f5d-4cd8-a253-9d59a30be007")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 50.8 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5f2ce951-e215-4486-99fa-8f1519870365")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 91.44 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "91be4bd1-8589-4dcc-8b65-0e3ab02c31c8")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 91.44 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d8a9b10a-fdf9-42bc-83af-136a11a726e7")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 132.08 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ace9cafc-7a0b-4105-89e6-2a401cd02faa")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 132.08 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "cd2683bf-5bef-44c6-8cfd-d24203ffa4e3")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 172.72 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b250fa25-e626-4fa9-b556-e0349534c03b")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 172.72 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8fa7871f-2de4-4a66-9a8c-b109758cd6df")
+	)
+	(global_label "VCC5.0"
+		(shape input)
+		(at 213.36 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "792d21d0-9376-4dd3-a089-2244959febed")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 213.36 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8ad94936-f2e1-4e7d-899a-7a08fbb13e3d")
+	)
+	(global_label "VCC5.0"
+		(shape input)
+		(at 254 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "10f3784c-f233-484f-b8fb-9edad30c473e")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 254 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b17b3665-32d0-461e-8250-d4c593da3e63")
+	)
+	(global_label "VCC5.0"
+		(shape input)
+		(at 294.64 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "16936202-231a-4a0e-9c9d-71aeae39d157")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 294.64 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "a0380f37-3d78-4871-9048-70bf4913640a")
+	)
+	(global_label "VCC5.0"
+		(shape input)
+		(at 335.28 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f27ab92a-86bb-4dd0-96d6-b0d839148686")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 335.28 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "46a32bc8-82b3-4a33-878c-1ff2cd0ac5b1")
+	)
+	(global_label "VCC5.0"
+		(shape input)
+		(at 375.92 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "10b108f6-4e18-4649-9e01-3486fe109068")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 375.92 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3494f911-5640-462e-878b-5591b0eb1bb6")
+	)
+	(global_label "VCC5.0"
+		(shape input)
+		(at 416.56 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "96a1dcc9-a17c-409a-b2a8-533b747e391f")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 416.56 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f2e71a7e-9b0c-45f9-b940-7cc30399e332")
+	)
+	(global_label "VCC3.3"
+		(shape input)
+		(at 457.2 158.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b2b8e03c-c1d0-4f85-9c28-1e44c7e37bd6")
+	)
+	(global_label "GND"
+		(shape input)
+		(at 457.2 171.45 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b853052b-5aaa-4ba9-9bf2-1fa6c71c880e")
+	)
+	(symbol
+		(lib_id "Device:C_Polarized")
+		(at 50.8 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3c1d0af6-b779-4a1c-894e-c6500cbff588")
+		(property "Reference" "C61"
+			(at 51.435 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "330u"
+			(at 51.435 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D"
+			(at 50.8 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C61")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C116744"
+			(at 50.8 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C_Polarized")
+		(at 91.44 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4d20f725-1d50-4e0b-b345-89bf5eb4970e")
+		(property "Reference" "C62"
+			(at 92.075 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "330u"
+			(at 92.075 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D"
+			(at 91.44 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C62")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C116744"
+			(at 91.44 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 132.08 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0a0e6cec-9662-47bc-8d87-cd9bf326c90b")
+		(property "Reference" "C63"
+			(at 132.715 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100u"
+			(at 132.715 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 132.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C63")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C90143"
+			(at 132.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 172.72 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c1eaeb6e-1309-4bcf-bd75-8203f9a160b5")
+		(property "Reference" "C64"
+			(at 173.355 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4u7"
+			(at 173.355 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 172.72 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C64")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C98195"
+			(at 172.72 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 213.36 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "af0ca4cc-a67a-4408-acf5-f3a3186e3e60")
+		(property "Reference" "C65"
+			(at 213.995 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4u7"
+			(at 213.995 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 213.36 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 213.36 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C65")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C98195"
+			(at 213.36 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 254 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9f2390fe-1b52-4e65-a312-c10bc4ffd5b2")
+		(property "Reference" "C66"
+			(at 254.635 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4u7"
+			(at 254.635 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 254 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C66")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C98195"
+			(at 254 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 294.64 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f92c5dd2-fa44-428f-b785-48ad42dfd154")
+		(property "Reference" "C67"
+			(at 295.275 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "47u"
+			(at 295.275 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 294.64 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 294.64 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C67")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C77101"
+			(at 294.64 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 335.28 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "2d2bd70a-ddc9-47ee-aff3-b5705027a874")
+		(property "Reference" "C68"
+			(at 335.915 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "47u"
+			(at 335.915 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 335.28 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 335.28 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C68")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C77101"
+			(at 335.28 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 375.92 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f0b6f04c-e10a-4fc2-9d80-5a4e81f4f96f")
+		(property "Reference" "C69"
+			(at 376.555 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "47u"
+			(at 376.555 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 375.92 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 375.92 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C69")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C77101"
+			(at 375.92 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 416.56 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "aa2a372b-1a9a-400f-95eb-c7ac62d41a68")
+		(property "Reference" "C70"
+			(at 417.195 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4u7"
+			(at 417.195 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 416.56 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 416.56 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C70")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C98195"
+			(at 416.56 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 457.2 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e1cb93ae-b75f-4b3b-8661-eeab98e7836f")
+		(property "Reference" "C71"
+			(at 457.835 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4u7"
+			(at 457.835 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 457.2 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 457.2 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C71")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C98195"
+			(at 457.2 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 497.84 50.8 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6d63bcd5-c5c0-4c95-bd95-b501f5db5a75")
+		(property "Reference" "C72"
+			(at 498.475 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4u7"
+			(at 498.475 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 497.84 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 497.84 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C72")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C98195"
+			(at 497.84 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 50.8 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d4a020f6-0cf4-459c-8c0a-65c1ed217a74")
+		(property "Reference" "C73"
+			(at 51.435 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4u7"
+			(at 51.435 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 50.8 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C73")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C98195"
+			(at 50.8 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 91.44 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e1dbfc7d-0dfc-4086-9b92-f759653cab62")
+		(property "Reference" "C74"
+			(at 92.075 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "47u"
+			(at 92.075 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 91.44 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C74")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C77101"
+			(at 91.44 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 132.08 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1dd3d91c-9478-49bd-bd70-fa9afb3fe464")
+		(property "Reference" "C75"
+			(at 132.715 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "47u"
+			(at 132.715 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 132.08 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C75")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C77101"
+			(at 132.08 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 172.72 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5eba5c26-fb1a-46a3-9327-ad8ab5f3091a")
+		(property "Reference" "C76"
+			(at 173.355 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "47u"
+			(at 173.355 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 172.72 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C76")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C77101"
+			(at 172.72 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 213.36 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a83af2aa-48f1-4328-ba0c-67b05ba08184")
+		(property "Reference" "C77"
+			(at 213.995 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100u"
+			(at 213.995 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 213.36 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 213.36 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C77")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C90143"
+			(at 213.36 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 254 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "73fb0967-6f79-42ec-8077-6d4f0411214b")
+		(property "Reference" "C78"
+			(at 254.635 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 254.635 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 254 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C78")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 254 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 294.64 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f11982c0-1f99-42bf-80c0-e6c5de249a2a")
+		(property "Reference" "C79"
+			(at 295.275 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 295.275 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 294.64 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 294.64 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C79")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 294.64 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 335.28 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "fcac79ad-9e73-41b8-8dbb-92ace075ff16")
+		(property "Reference" "C80"
+			(at 335.915 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 335.915 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 335.28 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 335.28 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C80")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 335.28 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 375.92 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "60a0bfcc-b2d0-44db-b5c5-027dcca454ad")
+		(property "Reference" "C81"
+			(at 376.555 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 376.555 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 375.92 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 375.92 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C81")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 375.92 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 416.56 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "245f57d0-dbda-4e05-98ce-81795ee4b815")
+		(property "Reference" "C82"
+			(at 417.195 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 417.195 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 416.56 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 416.56 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C82")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 416.56 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 457.2 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6972c3c6-e128-46c5-8538-09735c96a1db")
+		(property "Reference" "C83"
+			(at 457.835 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 457.835 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 457.2 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 457.2 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C83")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 457.2 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 497.84 88.9 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "29786aff-572c-4174-83c9-413ec6d3d532")
+		(property "Reference" "C84"
+			(at 498.475 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 498.475 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 497.84 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 497.84 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C84")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 497.84 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 50.8 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "dbba0981-624c-4c92-b34d-e1238569744c")
+		(property "Reference" "C85"
+			(at 51.435 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 51.435 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 50.8 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C85")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 50.8 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 91.44 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3bfc1db0-0ae4-40f5-9a51-d3137164271c")
+		(property "Reference" "C86"
+			(at 92.075 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 92.075 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 91.44 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C86")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 91.44 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 132.08 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "30ee0378-50dd-477a-851b-f51aa47650ba")
+		(property "Reference" "C87"
+			(at 132.715 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10u"
+			(at 132.715 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 132.08 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C87")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C15850"
+			(at 132.08 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 172.72 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "017b7b45-320a-4aed-a06b-b4c9c60f873c")
+		(property "Reference" "C88"
+			(at 173.355 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10u"
+			(at 173.355 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 172.72 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C88")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C15850"
+			(at 172.72 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 213.36 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e9b20be5-c0e0-4ffa-9303-ead9dc0a595f")
+		(property "Reference" "C89"
+			(at 213.995 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 213.995 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 213.36 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 213.36 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C89")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 213.36 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 254 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5f4c5602-798f-43e3-b174-2084fa856d27")
+		(property "Reference" "C90"
+			(at 254.635 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 254.635 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 254 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C90")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 254 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 294.64 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f85509fe-7c96-4680-b08c-6a5a08602a33")
+		(property "Reference" "C91"
+			(at 295.275 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10u"
+			(at 295.275 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 294.64 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 294.64 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C91")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C15850"
+			(at 294.64 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 335.28 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4ec1492f-6bc4-4773-ada0-c46748263597")
+		(property "Reference" "C92"
+			(at 335.915 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 335.915 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 335.28 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 335.28 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C92")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 335.28 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 375.92 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "543c2aac-bd61-46b2-ae76-d9fe4e41b698")
+		(property "Reference" "C93"
+			(at 376.555 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 376.555 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 375.92 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 375.92 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C93")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 375.92 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 416.56 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8e86be3e-b5cc-4561-9fac-40eb4774a2f8")
+		(property "Reference" "C94"
+			(at 417.195 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 417.195 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 416.56 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 416.56 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C94")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 416.56 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 457.2 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ad36b120-b96d-4fd2-83ad-66c5fb4409b7")
+		(property "Reference" "C95"
+			(at 457.835 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 457.835 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 457.2 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 457.2 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C95")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 457.2 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 497.84 127 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e81f1c17-9d0f-490f-b98c-25f0581dae98")
+		(property "Reference" "C96"
+			(at 498.475 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 498.475 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 497.84 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 497.84 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C96")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 497.84 127 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 50.8 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8170b48f-af4c-4177-8369-fcbfe2b37ab2")
+		(property "Reference" "C97"
+			(at 51.435 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 51.435 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 50.8 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C97")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 50.8 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 91.44 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6075722e-e65c-485b-926b-bb03aa3ebbea")
+		(property "Reference" "C98"
+			(at 92.075 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 92.075 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 91.44 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C98")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 91.44 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 132.08 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d56f3543-2ed9-4eac-9211-0b51c0d44a52")
+		(property "Reference" "C99"
+			(at 132.715 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 132.715 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 132.08 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C99")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 132.08 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 172.72 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f0659fb5-551b-4082-ae67-7fec52c4b265")
+		(property "Reference" "C100"
+			(at 173.355 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 173.355 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 172.72 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C100")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 172.72 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 213.36 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "22a3b55f-07b9-49f0-8ba8-e32c09bcfeb9")
+		(property "Reference" "C101"
+			(at 213.995 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 213.995 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 213.36 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 213.36 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C101")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 213.36 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 254 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9b622d5e-68ec-48fe-a110-b353cabbd5ee")
+		(property "Reference" "C102"
+			(at 254.635 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 254.635 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 254 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 254 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C102")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 254 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 294.64 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "000b5707-b282-483c-91f8-db572fb514c6")
+		(property "Reference" "C103"
+			(at 295.275 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 295.275 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 294.64 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 294.64 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C103")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 294.64 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 335.28 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "dd4900d5-0d6a-4d57-bb56-5cd6811ff5fd")
+		(property "Reference" "C104"
+			(at 335.915 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 335.915 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 335.28 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 335.28 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C104")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 335.28 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 375.92 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7ad4012f-c23d-4ecf-870f-bfb8f0afae27")
+		(property "Reference" "C105"
+			(at 376.555 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 376.555 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 375.92 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 375.92 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C105")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 375.92 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 416.56 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "88bd3af0-1435-47fd-87b4-852e69f8cf58")
+		(property "Reference" "C106"
+			(at 417.195 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 417.195 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 416.56 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 416.56 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C106")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C1525"
+			(at 416.56 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+	(symbol
+		(lib_id "Device:C")
+		(at 457.2 165.1 0)
+		(unit 1)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c613c549-7b08-4e9f-a396-58f693450fc7")
+		(property "Reference" "C107"
+			(at 457.835 162.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1u"
+			(at 457.835 167.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 457.2 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 457.2 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "decoupling"
+				(path "c8031989-42a2-4428-b9fc-746ba3d50327"
+					(reference "C107")
+					(unit 1)
+				)
+			)
+		)
+	
+		(property "LCSC Part" "C52923"
+			(at 457.2 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
+)
