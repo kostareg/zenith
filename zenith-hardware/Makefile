@@ -3,22 +3,24 @@
 VERILATOR ?= verilator
 VIVADO    ?= vivado
 TOP       ?= board_top
+# the Vivado wrapper sets LD_LIBRARY_PATH, which breaks Nix-built tools
+PEAKRDL   ?= env -u LD_LIBRARY_PATH peakrdl
 
 BUILD := build
 
 GENERATED := generated/keyboard_mmio_pkg.sv generated/keyboard_mmio.sv
-CPU_CORE  := design/instructions.sv design/arithmetic_logic_unit.sv design/register_file.sv
+CPU := design/alu_pkg.sv design/bus_pkg.sv design/instructions.sv design/arithmetic_logic_unit.sv \
+	design/register_file.sv design/load_store_unit.sv design/cpu.sv
+MEM := tests/random_latency_mem.sv
 
-SRCS_arithmetic_logic_unit_tb := design/instructions.sv design/arithmetic_logic_unit.sv
+SRCS_arithmetic_logic_unit_tb := design/alu_pkg.sv design/arithmetic_logic_unit.sv
 SRCS_keyboard_tb              := $(GENERATED) design/keyboard.sv
-SRCS_memory_controller_tb     := design/memory_controller.sv
-SRCS_control_flow_tb          := $(CPU_CORE) design/memory_controller.sv design/main.sv
+SRCS_load_store_tb            := design/bus_pkg.sv design/load_store_unit.sv $(MEM)
+SRCS_control_flow_tb          := $(CPU) $(MEM)
+SRCS_cpu_tb                   := $(CPU) $(MEM)
+SRCS_soc_tb                   := $(CPU) design/bram.sv design/soc.sv
 
-TESTS := arithmetic_logic_unit_tb keyboard_tb
-
-# memory_controller.sv has no body yet, so these cannot pass. They still run, and
-# `make test` fails if one starts passing, so that it gets moved to TESTS.
-KNOWN_FAILING := memory_controller_tb control_flow_tb
+TESTS := arithmetic_logic_unit_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb
 
 VFLAGS := --binary --timing --timescale 1ns/1ps -Wno-fatal -Wno-TIMESCALEMOD -j 0
 
@@ -26,11 +28,11 @@ VFLAGS := --binary --timing --timescale 1ns/1ps -Wno-fatal -Wno-TIMESCALEMOD -j 
 .SECONDEXPANSION:
 .PRECIOUS: $(BUILD)/%/sim
 
-test: $(addprefix run-,$(TESTS)) $(addprefix xfail-,$(KNOWN_FAILING))
-	@echo "HDL tests OK ($(words $(TESTS)) passed, $(words $(KNOWN_FAILING)) known failing)"
+test: $(addprefix run-,$(TESTS))
+	@echo "HDL tests OK ($(words $(TESTS)) passed)"
 
 $(GENERATED) &: rdl/keyboard_mmio.rdl
-	peakrdl regblock $< -o generated --cpuif apb3-flat --top keyboard_mmio
+	$(PEAKRDL) regblock $< -o generated --cpuif apb3-flat --top keyboard_mmio
 
 $(BUILD)/%/sim: tests/%.sv $$(SRCS_$$*) Makefile
 	@mkdir -p $(@D)
@@ -41,14 +43,9 @@ run-%: $(BUILD)/%/sim
 	@echo "== $*"
 	@timeout 120 $<
 
-xfail-%:
-	@echo "== $* (known failing)"
-	@if $(MAKE) --no-print-directory run-$* > /dev/null 2>&1; then \
-		echo "$* passed: move it from KNOWN_FAILING to TESTS"; exit 1; \
-	fi
-
 # Vivado can exit 0 after a failure, so success is the file the script writes last.
 build: $(GENERATED)
+	@mkdir -p $(BUILD)
 	@rm -f $(BUILD)/$(TOP)/ok
 	$(VIVADO) -mode batch -nojournal -log $(BUILD)/vivado.log -source scripts/build.tcl -tclargs $(TOP)
 	@test -f $(BUILD)/$(TOP)/ok || { echo "build failed: see $(BUILD)/vivado.log"; exit 1; }

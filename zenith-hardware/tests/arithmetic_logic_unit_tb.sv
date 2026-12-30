@@ -1,5 +1,7 @@
 `timescale 1ns / 1ps
 
+import alu_pkg::*;
+
 module arithmetic_logic_unit_tb #(
     parameter bit finish_on_done = 1'b1
 );

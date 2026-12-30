@@ -29,3 +29,15 @@ make build TOP=<module>     # one module out of context at 125 MHz
 
 Set `VIVADO` if `vivado` is not on your `PATH`. On NixOS, run it through the wrapper described at the
 top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.
+
+## Structure
+
+| Module | Role |
+| ------ | ---- |
+| `cpu` | multi-cycle processor |
+| `load_store_unit` | instruction fetches, loads and stores, including ones that cross an 8-byte boundary |
+| `bram` | main memory in block RAM, 1 MiB by default |
+| `soc` | processor and memory |
+
+The memory bus is defined in `design/bus_pkg.sv`.
+

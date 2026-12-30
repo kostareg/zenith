@@ -1,20 +1,5 @@
 `timescale 1ns / 1ps
 
-typedef enum logic [3:0] {
-    ADD     = 4'b0000,
-    SUB     = 4'b0001,
-    MUL     = 4'b0010,
-    DIV     = 4'b0011,
-    BIT_AND = 4'b0100,
-    BIT_OR  = 4'b0101,
-    BIT_XOR = 4'b0110,
-    BIT_NOT = 4'b0111,
-    SLL     = 4'b1000,
-    SRL     = 4'b1001,
-    SLA     = 4'b1010,
-    SRA     = 4'b1011
-} alu_op_t;
-
 /**
  * @brief arithmetic logic unit
  * @param alu_a   alu input a
@@ -22,7 +7,9 @@ typedef enum logic [3:0] {
  * @param alu_op  alu operation
  * @param alu_out alu output
  */
-module arithmetic_logic_unit(
+module arithmetic_logic_unit
+    import alu_pkg::*;
+(
     input logic [63:0] alu_a,
     input logic [63:0] alu_b,
     input alu_op_t alu_op,
