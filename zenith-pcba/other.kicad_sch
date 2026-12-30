@@ -51142,7 +51142,7 @@
 				)
 			)
 		)
-		(property "Value" "XC7K70T-FBG676"
+		(property "Value" "XC7K160T-FBG676"
 			(at 48.26 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -52943,7 +52943,7 @@
 				)
 			)
 		)
-		(property "Value" "XC7K70T-FBG676"
+		(property "Value" "XC7K160T-FBG676"
 			(at 48.26 15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54744,7 +54744,7 @@
 				)
 			)
 		)
-		(property "Value" "XC7K70T-FBG676"
+		(property "Value" "XC7K160T-FBG676"
 			(at 135.89 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)

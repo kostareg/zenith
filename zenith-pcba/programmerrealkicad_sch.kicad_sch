@@ -30379,7 +30379,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "XC7K70T-FBG676"
+		(property "Value" "XC7K160T-FBG676"
 			(at 60.706 65.786 0)
 			(show_name no)
 			(do_not_autoplace no)
