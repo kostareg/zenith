@@ -64,11 +64,10 @@ module board_top
     BUFG feedback_bufg (.I(feedback), .O(feedback_buffered));
     BUFG cpu_clock_bufg (.I(cpu_clock_unbuffered), .O(cpu_clock));
 
-    // release the processor's reset a few cycles after its clock is stable
+    // release the processor's reset a few cycles after its clock is stable. The reset gates
+    // block RAM enables, so it must be synchronous: an asynchronous one can corrupt them.
     (* ASYNC_REG = "TRUE" *) logic [3:0] cpu_reset_shift = '1;
-    always_ff @(posedge cpu_clock or negedge cpu_locked)
-        if (!cpu_locked) cpu_reset_shift <= '1;
-        else cpu_reset_shift <= {cpu_reset_shift[2:0], 1'b0};
+    always_ff @(posedge cpu_clock) cpu_reset_shift <= {cpu_reset_shift[2:0], !cpu_locked};
 
     soc #(
         .ROM_FILE("loader.hex"),
