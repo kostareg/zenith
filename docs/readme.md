@@ -36,8 +36,7 @@ debugging userspace applications.
 
 This table is an estimation of the features remaining until the first "release-ready" version of Zenith. N/A specifies not applicable.
 
-"RTL (native)" means tested on the board, which nothing has been yet. The keyboard controller's registers are in the
-RTL, but it does not decode scan codes into key codes.
+"RTL (native)" means tested on the board, which nothing has been yet.
 
 |                            | Defined | Emulator (wasm) | Emulator (native) | RTL (simulation) | RTL (native) | PCB | Other |
 | -------------------------- | ------- | --------------- | ----------------- | ---------------- | ------------ | --- | ----- |
@@ -51,7 +50,7 @@ RTL, but it does not decode scan codes into key codes.
 | System Calls               | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ❌     |
 | MMIO                       | -       | -               | -                 | -                | -            | -   | -     |
 | ► Framebuffer (VGA)        | ✅       | ✅               | ✅                 | ❌                | ❌            | ✅   | N/A   |
-| ► Keyboard (PS/2)          | ✅       | ✅               | ✅                 | ❌                | ❌            | ✅   | N/A   |
+| ► Keyboard (PS/2)          | ✅       | ✅               | ✅                 | ✅                | ❌            | ✅   | N/A   |
 | ► Serial port (UART)       | ✅       | ❌               | ❌                 | ✅                | ❌            | ✅   | N/A   |
 | ► Mouse (PS/2)             | ✅       | ❌               | ❌                 | ❌                | ❌            | ✅   | N/A   |
 | ► Storage (SD)             | ✅       | ❌               | ❌                 | ❌                | ❌            | ✅   | N/A   |

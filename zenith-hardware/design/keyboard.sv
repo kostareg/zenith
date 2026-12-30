@@ -45,12 +45,12 @@ module keyboard (
     logic [3:0] ps2_parity = 4'b0000;
     logic ps2_error = 1'b0;
 
-    logic has_new_event;
-    key_event_t new_event;
+    logic byte_valid, byte_error;
 
-    // read the PS2 data, store in FIFO
+    // receive PS/2 frames; ps2_current holds the byte while byte_valid is set
     always_ff @(posedge clock) begin
-        has_new_event <= 1'b0;
+        byte_valid <= 1'b0;
+        byte_error <= 1'b0;
         if (reset) begin
             ps2_on <= 1'b0;
             ps2_counter <= 4'd0;
@@ -68,10 +68,8 @@ module keyboard (
                 ps2_on <= 1'b0;
                 ps2_parity <= 4'd0;
 
-                // encode the new event, unless the frame was bad
-                has_new_event <= !ps2_error && ps2_bit;
-                // todo: actually decode this
-                new_event <= '{key_code: 16'd5, pressed: 1'b1, repeat_: 1'b0};
+                byte_valid <= !ps2_error && ps2_bit;
+                byte_error <= ps2_error || !ps2_bit;
             end
             // otherwise shift to the left and add the current bit
             else begin
@@ -81,6 +79,20 @@ module keyboard (
             end
         end else if (ps2_bit == 0) ps2_on <= 1'b1;
     end
+
+    logic has_new_event;
+    key_event_t new_event;
+    scan_code_decoder decoder (
+        .clock,
+        .reset,
+        .byte_valid,
+        .byte_in(ps2_current),
+        .byte_error,
+        .event_valid(has_new_event),
+        .key_code(new_event.key_code),
+        .pressed(new_event.pressed),
+        .repeat_(new_event.repeat_)
+    );
 
     keyboard_mmio__in_t hwif_in;
     keyboard_mmio__out_t hwif_out;

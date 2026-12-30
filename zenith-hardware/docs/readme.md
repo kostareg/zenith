@@ -43,6 +43,7 @@ top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.
 | `bus_interconnect` | address decoding, see the memory map in the specification |
 | `bus_to_apb` | connects 32-bit device registers to the bus |
 | `keyboard`, `uart` | peripherals |
+| `scan_code_decoder` | PS/2 scan codes to the key events of `keyboard` |
 | `soc` | processor, memories and peripherals |
 
 The memory bus is defined in `design/bus_pkg.sv`.

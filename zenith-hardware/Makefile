@@ -14,7 +14,7 @@ HOSTCXX ?= g++
 # where the assembler and compiler are built; the Vivado wrapper uses its own
 TOOLCHAIN ?= $(BUILD)/toolchain
 
-KEYBOARD  := generated/keyboard_mmio_pkg.sv generated/keyboard_mmio.sv design/keyboard.sv
+KEYBOARD  := generated/keyboard_mmio_pkg.sv generated/keyboard_mmio.sv design/scan_code_decoder.sv design/keyboard.sv
 UART      := generated/uart_mmio_pkg.sv generated/uart_mmio.sv design/uart.sv
 GENERATED := $(filter generated/%,$(KEYBOARD) $(UART))
 CPU := design/alu_pkg.sv design/bus_pkg.sv design/instructions.sv design/arithmetic_logic_unit.sv \

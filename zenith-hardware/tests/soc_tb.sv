@@ -162,7 +162,7 @@ module soc_tb #(
         check_register("unmapped reads zero", 16, 64'd0);
         check_register("keyboard still enabled", 2, 64'd8);
         check_register("one key event", 4, 64'd1);
-        check_register("key event", 5, 64'h0001_0005);
+        check_register("key event", 5, 64'h0001_0004);
         check_register("event was popped", 6, 64'd0);
         check_register("received byte", 7, 64'h41);
         if (sent_byte !== 8'h42) begin
