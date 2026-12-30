@@ -26,7 +26,8 @@ module bram
     localparam int unsigned WORDS = BYTES / 8;
     localparam int unsigned INDEX_BITS = $clog2(WORDS);
 
-    (* ram_style = "block" *) logic [63:0] mem [0:WORDS-1];
+    // cascaded block RAMs fail DRC REQP-1962 here: multiplex their outputs instead
+    (* ram_style = "block", cascade_height = 1 *) logic [63:0] mem [0:WORDS-1];
 
     initial if (INIT_FILE != "") $readmemh(INIT_FILE, mem);
 

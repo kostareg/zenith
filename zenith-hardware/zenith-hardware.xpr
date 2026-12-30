@@ -255,6 +255,11 @@
           <Attr Name="ScopedToCell" Val="mig_7series_0"/>
         </FileInfo>
       </File>
+      <File Path="$PPRDIR/build/loader.hex">
+        <FileInfo>
+          <Attr Name="UsedIn" Val="synthesis"/>
+        </FileInfo>
+      </File>
       <File Path="$PPRDIR/design/board_top.sv">
         <FileInfo>
           <Attr Name="UsedIn" Val="synthesis"/>

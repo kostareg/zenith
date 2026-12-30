@@ -36,6 +36,7 @@ read_verilog -sv $sources
 
 if {$top eq "board_top"} {
     read_xdc [file join $root constraints board.xdc]
+    read_mem [file join $root build loader.hex]     ;# the boot ROM
     synth_design -top $top -part $part
 } else {
     synth_design -top $top -part $part -mode out_of_context

@@ -1,12 +1,18 @@
 `timescale 1ns / 1ps
 
 /**
- * @brief FPGA top level for zenith-pcba: board clock and DDR3 controller.
+ * @brief FPGA top level for zenith-pcba: clocks, processor and DDR3 controller.
  *        Pins are in constraints/board.xdc; DDR3 pins come from the MIG IP.
- *        The controller's AXI port is idle. The processor (main) is not instantiated yet:
- *        memory_controller has no body, and digit/led_out have no pins on this board.
+ *        The processor boots from ROM and runs from block RAM at 125 MHz. The
+ *        DDR3 controller's AXI port is idle.
  */
-module board_top (
+module board_top
+    import soc_pkg::*;
+(
+    input  logic        ps1_1,     // keyboard data (PS/2 socket PS1, pin 1)
+    input  logic        ps1_5,     // keyboard clock (pin 5)
+    input  logic        uart_rx,
+    output logic        uart_tx,
     input  logic        sys_clk_p,
     input  logic        sys_clk_n,
     inout  wire  [63:0] ddr3_dq,
@@ -37,6 +43,44 @@ module board_top (
         if (&reset_count) reset_n <= 1'b1;
         else reset_count <= reset_count + 1'b1;
     end
+
+    // 125 MHz for the processor, from a 1000 MHz VCO
+    wire feedback, feedback_buffered, cpu_clock_unbuffered, cpu_clock, cpu_locked;
+    MMCME2_BASE #(
+        .CLKIN1_PERIOD(5.000),
+        .CLKFBOUT_MULT_F(5.000),
+        .CLKOUT0_DIVIDE_F(8.000)
+    ) cpu_mmcm (
+        .CLKIN1(clock_200),
+        .CLKFBIN(feedback_buffered),
+        .CLKFBOUT(feedback),
+        .CLKOUT0(cpu_clock_unbuffered),
+        .LOCKED(cpu_locked),
+        .PWRDWN(1'b0),
+        .RST(1'b0),
+        .CLKFBOUTB(), .CLKOUT0B(), .CLKOUT1(), .CLKOUT1B(), .CLKOUT2(), .CLKOUT2B(),
+        .CLKOUT3(), .CLKOUT3B(), .CLKOUT4(), .CLKOUT5(), .CLKOUT6()
+    );
+    BUFG feedback_bufg (.I(feedback), .O(feedback_buffered));
+    BUFG cpu_clock_bufg (.I(cpu_clock_unbuffered), .O(cpu_clock));
+
+    // release the processor's reset a few cycles after its clock is stable
+    (* ASYNC_REG = "TRUE" *) logic [3:0] cpu_reset_shift = '1;
+    always_ff @(posedge cpu_clock or negedge cpu_locked)
+        if (!cpu_locked) cpu_reset_shift <= '1;
+        else cpu_reset_shift <= {cpu_reset_shift[2:0], 1'b0};
+
+    soc #(
+        .ROM_FILE("loader.hex"),
+        .RESET_PC(ROM_BASE)
+    ) system (
+        .clock(cpu_clock),
+        .reset(cpu_reset_shift[3]),
+        .ps2_clock(ps1_5),
+        .ps2_data(ps1_1),
+        .uart_rx(uart_rx),
+        .uart_tx(uart_tx)
+    );
 
     wire ui_clk, ui_reset, mmcm_locked, init_calib_complete;
     logic axi_reset_n;

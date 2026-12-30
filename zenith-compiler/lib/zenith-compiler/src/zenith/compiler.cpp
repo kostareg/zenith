@@ -28,7 +28,7 @@ constexpr std::int64_t kSavedRegisterBytes = 16;
 constexpr std::uint64_t kMaxPositiveImmediate = 16383;
 constexpr std::uint64_t kConstantChunkBits = 14;
 constexpr std::uint64_t kConstantChunkMask = (1ULL << kConstantChunkBits) - 1ULL;
-constexpr std::int64_t kInitialStackPointer = 16000;
+constexpr std::int64_t kInitialStackPointer = 0x80000;  // programs are loaded here, the stack grows down
 
 [[nodiscard]] bool has_primitive(const Type& type, PrimitiveType primitive) noexcept {
     for (const PrimitiveType specifier : type.primitive_specifiers) {

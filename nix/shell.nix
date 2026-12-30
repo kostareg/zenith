@@ -12,7 +12,8 @@
     bun
     emscripten
 
-    # HDL simulation
+    # HDL simulation and the FPGA tools
+    python3
     verilator
 
     # SystemRDL

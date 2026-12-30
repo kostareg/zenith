@@ -88,7 +88,7 @@ class Emulator {
   private:
     // todo: we actually have 1GiB memory
     static constexpr std::size_t kMemorySize = 1024 * 1024;
-    static constexpr std::size_t kInitialStackPointer = 16000;
+    static constexpr std::size_t kInitialStackPointer = 0x80000;
     static constexpr std::uint64_t kFramebufferControlBase = 0xFFFFFFFFFFA01400ULL;
     static constexpr std::uint64_t kFramebufferResolutionAddress = kFramebufferControlBase;
     static constexpr std::uint64_t kFramebufferStatusControlAddress = kFramebufferControlBase + 4;

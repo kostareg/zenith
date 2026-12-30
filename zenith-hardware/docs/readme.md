@@ -46,3 +46,19 @@ top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.
 
 The memory bus is defined in `design/bus_pkg.sv`.
 
+## Running a program on the board
+
+After configuration the processor runs the boot ROM (`boot/loader.zasm`), which waits for a Zelf program on the
+serial port (115200 baud), copies it into block RAM and starts it. The board's USB bridge provides the port.
+
+```bash
+make build/programs/hello.zelf                  # from tests/programs/hello.zasm
+tools/zload.py /dev/ttyACM0 build/programs/hello.zelf
+```
+
+The serial port's device name depends on your system. To load another program, press PROGRAM to configure the
+FPGA again. The keyboard is on the PS/2 socket PS1.
+
+To build the boot ROM and the test programs without Vivado, run `make test`. Opening the project in Vivado needs
+`build/loader.hex`, so run `make build/loader.hex` first.
+
