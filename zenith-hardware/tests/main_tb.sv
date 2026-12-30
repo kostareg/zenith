@@ -23,6 +23,10 @@ module main_tb;
         .finish_on_done(1'b0)
     ) uart_tests();
 
+    axi_bridge_tb #(
+        .finish_on_done(1'b0)
+    ) axi_bridge_tests();
+
     control_flow_tb #(
         .finish_on_done(1'b0)
     ) control_tests();

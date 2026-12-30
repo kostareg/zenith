@@ -38,7 +38,8 @@ top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.
 | `cpu` | multi-cycle processor |
 | `multiplier`, `divider` | multiply in 5 cycles, divide in about 66 |
 | `load_store_unit` | instruction fetches, loads and stores, including ones that cross an 8-byte boundary |
-| `bram` | main memory in block RAM, 1 MiB by default |
+| `bram` | block RAM: the boot ROM, and main memory in simulation |
+| `axi_bridge` | connects the bus to the DDR3 controller, main memory on the board |
 | `bus_interconnect` | address decoding, see the memory map in the specification |
 | `bus_to_apb` | connects 32-bit device registers to the bus |
 | `keyboard`, `uart` | peripherals |
@@ -48,8 +49,8 @@ The memory bus is defined in `design/bus_pkg.sv`.
 
 ## Running a program on the board
 
-After configuration the processor runs the boot ROM (`boot/loader.zasm`), which waits for a Zelf program on the
-serial port (115200 baud), copies it into block RAM and starts it. The board's USB bridge provides the port.
+After configuration, and once the DDR3 is calibrated, the processor runs the boot ROM (`boot/loader.zasm`), which waits for a Zelf program on the
+serial port (115200 baud), copies it into DDR3 and starts it. The board's USB bridge provides the port.
 
 ```bash
 make build/programs/hello.zelf                  # from tests/programs/hello.zasm

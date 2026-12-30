@@ -31,9 +31,11 @@ SRCS_cpu_tb                   := $(CPU) $(MEM)
 SRCS_soc_tb                   := $(CPU) design/soc_pkg.sv design/bus_interconnect.sv design/bus_to_apb.sv \
 	design/bram.sv $(KEYBOARD) $(UART) design/soc.sv
 
-SRCS_boot_tb                  := $(SRCS_soc_tb)
+SRCS_boot_tb                  := $(SRCS_soc_tb) design/axi_bridge.sv tests/axi_memory_model.sv
+SRCS_boot_ddr_tb              := $(SRCS_boot_tb) tests/boot_tb.sv
+SRCS_axi_bridge_tb            := design/bus_pkg.sv design/load_store_unit.sv design/axi_bridge.sv tests/axi_memory_model.sv
 
-TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb uart_tb boot_tb
+TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb uart_tb boot_tb axi_bridge_tb boot_ddr_tb
 
 # the toolchain, and the programs it builds: the boot ROM and the test programs
 ASSEMBLER := $(TOOLCHAIN)/zasm
@@ -82,7 +84,7 @@ $(LOADER): boot/loader.zasm tools/zelf2hex.py $(ASSEMBLER)
 	$(assemble)
 	$(HOSTENV) python3 tools/zelf2hex.py $(basename $@).d/out.zelf $@
 
-run-boot_tb: $(LOADER) $(PROGRAMS)
+run-boot_tb run-boot_ddr_tb: $(LOADER) $(PROGRAMS)
 
 $(BUILD)/%/sim: tests/%.sv $$(SRCS_$$*) Makefile
 	@mkdir -p $(@D)

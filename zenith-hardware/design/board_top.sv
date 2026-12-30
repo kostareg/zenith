@@ -3,10 +3,10 @@
 /**
  * @brief FPGA top level for zenith-pcba: clocks, processor and DDR3 controller.
  *        Pins are in constraints/board.xdc; DDR3 pins come from the MIG IP.
- *        The processor boots from ROM and runs from block RAM at 125 MHz. The
- *        DDR3 controller's AXI port is idle.
+ *        The processor boots from ROM and runs from the 1 GiB of DDR3, at 125 MHz.
  */
 module board_top
+    import bus_pkg::*;
     import soc_pkg::*;
 (
     input  logic        ps1_1,     // keyboard data (PS/2 socket PS1, pin 1)
@@ -44,46 +44,48 @@ module board_top
         else reset_count <= reset_count + 1'b1;
     end
 
-    // 125 MHz for the processor, from a 1000 MHz VCO
-    wire feedback, feedback_buffered, cpu_clock_unbuffered, cpu_clock, cpu_locked;
-    MMCME2_BASE #(
-        .CLKIN1_PERIOD(5.000),
-        .CLKFBOUT_MULT_F(5.000),
-        .CLKOUT0_DIVIDE_F(8.000)
-    ) cpu_mmcm (
-        .CLKIN1(clock_200),
-        .CLKFBIN(feedback_buffered),
-        .CLKFBOUT(feedback),
-        .CLKOUT0(cpu_clock_unbuffered),
-        .LOCKED(cpu_locked),
-        .PWRDWN(1'b0),
-        .RST(1'b0),
-        .CLKFBOUTB(), .CLKOUT0B(), .CLKOUT1(), .CLKOUT1B(), .CLKOUT2(), .CLKOUT2B(),
-        .CLKOUT3(), .CLKOUT3B(), .CLKOUT4(), .CLKOUT5(), .CLKOUT6()
-    );
-    BUFG feedback_bufg (.I(feedback), .O(feedback_buffered));
-    BUFG cpu_clock_bufg (.I(cpu_clock_unbuffered), .O(cpu_clock));
-
-    // release the processor's reset a few cycles after its clock is stable. The reset gates
-    // block RAM enables, so it must be synchronous: an asynchronous one can corrupt them.
-    (* ASYNC_REG = "TRUE" *) logic [3:0] cpu_reset_shift = '1;
-    always_ff @(posedge cpu_clock) cpu_reset_shift <= {cpu_reset_shift[2:0], !cpu_locked};
-
-    soc #(
-        .ROM_FILE("loader.hex"),
-        .RESET_PC(ROM_BASE)
-    ) system (
-        .clock(cpu_clock),
-        .reset(cpu_reset_shift[3]),
-        .ps2_clock(ps1_5),
-        .ps2_data(ps1_1),
-        .uart_rx(uart_rx),
-        .uart_tx(uart_tx)
-    );
-
     wire ui_clk, ui_reset, mmcm_locked, init_calib_complete;
     logic axi_reset_n;
     always_ff @(posedge ui_clk) axi_reset_n <= mmcm_locked & ~ui_reset;
+
+    // The processor runs on the controller's 125 MHz user clock, and starts once the DDR3
+    // is calibrated. The reset gates block RAM enables, so it must be synchronous.
+    (* ASYNC_REG = "TRUE" *) logic [3:0] cpu_reset_shift = '1;
+    logic cpu_reset;
+    assign cpu_reset = cpu_reset_shift[3];
+    always_ff @(posedge ui_clk)
+        cpu_reset_shift <= {cpu_reset_shift[2:0], !(mmcm_locked && init_calib_complete && !ui_reset)};
+
+    bus_req_t ram_req;
+    bus_rsp_t ram_rsp;
+    soc #(
+        .RAM_BYTES(1 << 30),
+        .EXTERNAL_RAM(1'b1),
+        .ROM_FILE("loader.hex"),
+        .RESET_PC(ROM_BASE)
+    ) system (
+        .clock(ui_clk),
+        .reset(cpu_reset),
+        .ps2_clock(ps1_5),
+        .ps2_data(ps1_1),
+        .uart_rx(uart_rx),
+        .uart_tx(uart_tx),
+        .ram_req(ram_req),
+        .ram_rsp(ram_rsp)
+    );
+
+    wire         axi_awvalid, axi_awready, axi_wvalid, axi_wready, axi_bvalid, axi_bready;
+    wire         axi_arvalid, axi_arready, axi_rvalid, axi_rready;
+    wire [29:0]  axi_awaddr, axi_araddr;
+    wire [511:0] axi_wdata, axi_rdata;
+    wire [63:0]  axi_wstrb;
+    axi_bridge bridge (
+        .clock(ui_clk),
+        .reset(cpu_reset),
+        .bus_req(ram_req),
+        .bus_rsp(ram_rsp),
+        .*
+    );
 
     mig_7series_0 ddr3 (
         .ddr3_addr(ddr3_addr), .ddr3_ba(ddr3_ba), .ddr3_cas_n(ddr3_cas_n),
@@ -96,15 +98,17 @@ module board_top
         .aresetn(axi_reset_n),
         .app_sr_req(1'b0), .app_ref_req(1'b0), .app_zq_req(1'b0),
         .app_sr_active(), .app_ref_ack(), .app_zq_ack(),
-        .s_axi_awid('0), .s_axi_awaddr('0), .s_axi_awlen('0), .s_axi_awsize('0),
-        .s_axi_awburst('0), .s_axi_awlock('0), .s_axi_awcache('0), .s_axi_awprot('0),
-        .s_axi_awqos('0), .s_axi_awvalid(1'b0), .s_axi_awready(),
-        .s_axi_wdata('0), .s_axi_wstrb('0), .s_axi_wlast(1'b0), .s_axi_wvalid(1'b0), .s_axi_wready(),
-        .s_axi_bid(), .s_axi_bresp(), .s_axi_bvalid(), .s_axi_bready(1'b1),
-        .s_axi_arid('0), .s_axi_araddr('0), .s_axi_arlen('0), .s_axi_arsize('0),
-        .s_axi_arburst('0), .s_axi_arlock('0), .s_axi_arcache('0), .s_axi_arprot('0),
-        .s_axi_arqos('0), .s_axi_arvalid(1'b0), .s_axi_arready(),
-        .s_axi_rid(), .s_axi_rdata(), .s_axi_rresp(), .s_axi_rlast(), .s_axi_rvalid(), .s_axi_rready(1'b1),
+        .s_axi_awid('0), .s_axi_awaddr(axi_awaddr), .s_axi_awlen('0), .s_axi_awsize(3'b110),
+        .s_axi_awburst(2'b01), .s_axi_awlock('0), .s_axi_awcache(4'b0011), .s_axi_awprot('0),
+        .s_axi_awqos('0), .s_axi_awvalid(axi_awvalid), .s_axi_awready(axi_awready),
+        .s_axi_wdata(axi_wdata), .s_axi_wstrb(axi_wstrb), .s_axi_wlast(1'b1),
+        .s_axi_wvalid(axi_wvalid), .s_axi_wready(axi_wready),
+        .s_axi_bid(), .s_axi_bresp(), .s_axi_bvalid(axi_bvalid), .s_axi_bready(axi_bready),
+        .s_axi_arid('0), .s_axi_araddr(axi_araddr), .s_axi_arlen('0), .s_axi_arsize(3'b110),
+        .s_axi_arburst(2'b01), .s_axi_arlock('0), .s_axi_arcache(4'b0011), .s_axi_arprot('0),
+        .s_axi_arqos('0), .s_axi_arvalid(axi_arvalid), .s_axi_arready(axi_arready),
+        .s_axi_rid(), .s_axi_rdata(axi_rdata), .s_axi_rresp(), .s_axi_rlast(),
+        .s_axi_rvalid(axi_rvalid), .s_axi_rready(axi_rready),
         .sys_clk_i(clock_200), .clk_ref_i(clock_200), .sys_rst(reset_n)
     );
 endmodule

@@ -19,6 +19,8 @@ module soc_tb #(
     logic ps2_clock = 1'b1, ps2_data = 1'b1;
     logic uart_rx = 1'b1;
     logic uart_tx;
+    bus_pkg::bus_req_t ram_req;
+    bus_pkg::bus_rsp_t ram_rsp = '0;
     int failures = 0;
 
     soc #(.RAM_BYTES(RAM_BYTES), .UART_CLKS_PER_BIT(CLKS_PER_BIT)) dut (.*);
@@ -26,7 +28,7 @@ module soc_tb #(
     int words = 0;
 
     task automatic emit(input logic [31:0] instruction);
-        dut.ram.mem[words / 2][32 * (words % 2) +: 32] = instruction;
+        dut.block_ram.ram.mem[words / 2][32 * (words % 2) +: 32] = instruction;
         words++;
     endtask
 
@@ -138,7 +140,7 @@ module soc_tb #(
         i_type(INSTR_S8, 8, 11, 8);
         i_type(INSTR_ADDI, 20, 0, 1);       // done
         i_type(INSTR_BEQ, 0, 0, 0);
-        first_word = dut.ram.mem[0][31:0];
+        first_word = dut.block_ram.ram.mem[0][31:0];
 
         repeat (3) @(posedge clock);
         @(negedge clock) reset = 1'b0;

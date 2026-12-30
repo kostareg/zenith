@@ -3,7 +3,8 @@
 /**
  * @brief processor, memories and peripherals
  *
- * @param RAM_BYTES         size of the block RAM at address 0
+ * @param RAM_BYTES         size of the RAM at address 0
+ * @param EXTERNAL_RAM      reach the RAM over ram_req/ram_rsp instead of using block RAM
  * @param ROM_BYTES         size of the boot ROM
  * @param ROM_FILE          $readmemh file of 64-bit words for the boot ROM
  * @param RESET_PC          address of the first instruction
@@ -14,6 +15,7 @@ module soc
     import soc_pkg::*;
 #(
     parameter int unsigned RAM_BYTES = 1 << 20,
+    parameter bit          EXTERNAL_RAM = 1'b0,
     parameter int unsigned ROM_BYTES = 4096,
     parameter              ROM_FILE = "",
     parameter logic [63:0] RESET_PC = 64'd0,
@@ -24,7 +26,9 @@ module soc
     input  logic ps2_clock,
     input  logic ps2_data,
     input  logic uart_rx,
-    output logic uart_tx
+    output logic uart_tx,
+    output bus_req_t ram_req,
+    input  bus_rsp_t ram_rsp
 );
     localparam int DEVICES = 4;
     localparam int RAM = 0, ROM = 1, KEYBOARD = 2, UART = 3;
@@ -55,12 +59,18 @@ module soc
         .device_rsp(device_rsp)
     );
 
-    bram #(.BYTES(RAM_BYTES)) ram (
-        .clock(clock),
-        .reset(reset),
-        .bus_req(device_req[RAM]),
-        .bus_rsp(device_rsp[RAM])
-    );
+    if (EXTERNAL_RAM) begin : external_ram
+        assign ram_req = device_req[RAM];
+        assign device_rsp[RAM] = ram_rsp;
+    end else begin : block_ram
+        assign ram_req = '0;
+        bram #(.BYTES(RAM_BYTES)) ram (
+            .clock(clock),
+            .reset(reset),
+            .bus_req(device_req[RAM]),
+            .bus_rsp(device_rsp[RAM])
+        );
+    end
 
     bram #(.BYTES(ROM_BYTES), .READ_ONLY(1'b1), .INIT_FILE(ROM_FILE)) rom (
         .clock(clock),

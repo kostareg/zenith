@@ -4,7 +4,9 @@ import soc_pkg::*;
 
 // the whole system from reset: the boot ROM receives a program over the UART and runs it.
 // Run from zenith-hardware, after make has built build/loader.hex and the programs.
-module boot_tb;
+module boot_tb #(
+    parameter bit EXTERNAL_RAM = 1'b0
+);
 
     reg clock = 0;
     always #5 clock = ~clock;
@@ -15,13 +17,29 @@ module boot_tb;
     logic ps2_clock = 1'b1, ps2_data = 1'b1;
     logic uart_rx = 1'b1;
     logic uart_tx;
+    bus_pkg::bus_req_t ram_req;
+    bus_pkg::bus_rsp_t ram_rsp;
     int failures = 0;
 
     soc #(
+        .RAM_BYTES(EXTERNAL_RAM ? 1 << 30 : 1 << 20),
+        .EXTERNAL_RAM(EXTERNAL_RAM),
         .ROM_FILE("build/loader.hex"),
         .RESET_PC(ROM_BASE),
         .UART_CLKS_PER_BIT(CLKS_PER_BIT)
     ) dut (.*);
+
+    if (EXTERNAL_RAM) begin : ddr
+        logic axi_awvalid, axi_awready, axi_wvalid, axi_wready, axi_bvalid, axi_bready;
+        logic axi_arvalid, axi_arready, axi_rvalid, axi_rready;
+        logic [29:0] axi_awaddr, axi_araddr;
+        logic [511:0] axi_wdata, axi_rdata;
+        logic [63:0] axi_wstrb;
+        axi_bridge bridge (.clock, .reset, .bus_req(ram_req), .bus_rsp(ram_rsp), .*);
+        axi_memory_model memory (.*);
+    end else begin : no_ddr
+        assign ram_rsp = '0;
+    end
 
     string output_text = "";
     always begin
