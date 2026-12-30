@@ -12,6 +12,9 @@
     bun
     emscripten
 
+    # HDL simulation
+    verilator
+
     # SystemRDL
     python3Packages.peakrdl
     python3Packages.peakrdl-regblock

@@ -30,3 +30,6 @@ xsim.dir/
 # SystemRDL
 generated/*
 !generated/.git-keep
+
+# Makefile and scripts/build.tcl output
+build/

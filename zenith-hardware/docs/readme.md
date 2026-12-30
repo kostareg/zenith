@@ -11,3 +11,21 @@ peakrdl regblock rdl/keyboard_mmio.rdl -o generated --cpuif apb3-flat --top keyb
 peakrdl markdown rdl/keyboard_mmio.rdl -o docs/keyboard_mmio.md --top top
 peakrdl html rdl/keyboard_mmio.rdl -o ../zenith-web/public/rdl/keyboard/
 ```
+
+## Testing and building
+
+Tests run in Verilator, from inside `nix develop`:
+
+```bash
+make test
+```
+
+To synthesise, place and route with Vivado, and check timing:
+
+```bash
+make build                  # board_top, ends with a bitstream
+make build TOP=<module>     # one module out of context at 125 MHz
+```
+
+Set `VIVADO` if `vivado` is not on your `PATH`. On NixOS, run it through the wrapper described at the
+top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.

@@ -116,7 +116,7 @@ module memory_controller_tb #(
         if (failures == 0)
             $display("All memory controller tests passed.");
         else
-            $error("%0d memory controller test(s) failed.", failures);
+            $fatal(1, "%0d memory controller test(s) failed.", failures);
 
         if (finish_on_done)
             $finish;

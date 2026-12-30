@@ -233,7 +233,7 @@ module keyboard_tb #(
         if (failures == 0)
             $display("All keyboard tests passed.");
         else
-            $error("%0d keyboard test(s) failed.", failures);
+            $fatal(1, "%0d keyboard test(s) failed.", failures);
 
         if (finish_on_done)
             $finish;

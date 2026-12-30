@@ -163,7 +163,7 @@ module control_flow_tb #(
         if (failures == 0)
             $display("All control flow tests passed.");
         else
-            $error("%0d control flow test(s) failed.", failures);
+            $fatal(1, "%0d control flow test(s) failed.", failures);
 
         if (finish_on_done)
             $finish;
