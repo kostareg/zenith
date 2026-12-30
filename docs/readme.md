@@ -60,17 +60,6 @@ This table is an estimation of the features remaining until the first "release-r
 | Standard Library           | N/A     | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
 | Kernel                     | N/A     | N/A             | N/A               | N/A              | N/A          | N/A | ❌     |
 
-## Usage of Large Language Models
-
-This is primarily a learning project for myself. I don't have a hard deadline nor a concrete set of features I need
-before a set date. I'm mainly working on this to get a better understanding of what our computers and ML accelerators
-do on a day-to-day basis - therefore, I use large language models very modestly here, mainly for research, finding PCBA
-parts, and _not_ for writing code[^1]. Ask me about how I use language models in my work experience for more information.
-
-[^1]: except for `zenith-web`. the frontend development component is outside of the scope of this project and I've
-found it much easier to prompt Claude to make a nice design, based on some frameworks that I like to use like React and
-shadcn.
-
 ## Development Dependencies
 
 * Cmake

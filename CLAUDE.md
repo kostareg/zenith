@@ -1,0 +1,50 @@
+# Zenith
+
+A 64-bit CPU and tensor accelerator, built across the whole stack. The goal is to run a small quantized
+language model (such as SmolLM) on it unaided. It is primarily a learning project. The specification is
+`docs/v0.1.0.md`; progress is tracked in the table in `docs/readme.md`.
+
+## Layout
+
+| Directory | Contents |
+|---|---|
+| `zenith-hardware` | SystemVerilog CPU and SoC (Von Neumann, with tensor instructions specified) |
+| `zenith-pcba` | KiCad board: Kintex-7 XC7K160T-FBG676, DDR3 SO-DIMM, VGA, PS/2, SD, USB |
+| `zenith-emulator` | C++ emulator, native and WebAssembly |
+| `zenith-assembler`, `zenith-compiler` | Assembler, and a C-like language (Zenith C) compiling to it |
+| `zenith-kernel`, `zenith-libc` | Minimal kernel and standard library, in Zenith C |
+| `zenith-web` | Web front end for the WebAssembly emulator |
+
+## Building and testing
+
+- `nix develop` provides CMake, Ninja, Bun, emsdk, PeakRDL and Verilator. Vivado and KiCad are separate.
+- Assembler, compiler, emulator: in the directory, `cmake --preset native-debug && cmake --build --preset native-debug`,
+  then `ctest --test-dir build/native-debug --output-on-failure` where there are tests.
+- Hardware: in `zenith-hardware`, `make test` (Verilator) and `make build` (Vivado batch, checks timing).
+- CI is in `.github/workflows` and runs on pushes to `main` and on pull requests.
+
+## Hardware state (2026-12-30)
+
+- The CPU runs programs from DDR3 through an AXI bridge to the memory controller, on its 125 MHz user clock.
+  A boot ROM loads Zelf executables over the UART into memory at 0x80000; the stack grows down from there.
+- Peripherals in RTL: PS/2 keyboard (scan code set 2 to USB HID codes) and UART. Unmapped addresses read
+  zero. There are no traps yet; divide by zero leaves `rd` unchanged, as in the emulator.
+- Multiply and divide take several cycles. The emulator's memory is 1 MiB.
+- `board_top` met timing in Vivado. Nothing has run on a physical board.
+- Not in RTL: tensor and system instructions, VGA, mouse, SD.
+
+## PCB state
+
+- Placed and routed on 8 layers (128 x 114 mm). DRC: no unconnected items; four hole-clearance errors in the
+  USB1 footprint. DDR3 is length matched. Read `zenith-pcba/docs/routing.md` and `schematic-review.md` before
+  ordering: no signal or power simulation was done, and it was routed by script.
+- Pin assignments are in `zenith-pcba/docs/mig/` and `zenith-hardware/constraints/board.xdc`; keep them in step.
+- Do not hand-edit KiCad files as text.
+
+## Recent work
+
+- **PCB:** completed the schematic (power rails, configuration, clocks, DDR3 on the XC7K160T), then placed
+  and routed the board.
+- **RTL SoC (`ak/rtl-soc`, merged):** Verilator tests and batch build; memory bus and block RAM; multi-cycle
+  multiply and divide; boot ROM, UART and keyboard; DDR3 execution; PS/2 decoding.
+- **Unmerged:** `ak/ZEN-48/tensor-coprocessor-rtl` holds a first processing element for the tensor accelerator.
