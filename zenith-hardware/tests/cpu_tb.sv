@@ -89,6 +89,12 @@ module cpu_tb #(
         i_type(INSTR_L16, 27, 25, -5);
         i_type(INSTR_L64, 0, 20, 0);        // a load into z0 is dropped
         r_type(INSTR_ADD, 28, 0, 26);
+        // dividing by zero leaves rd unchanged
+        i_type(INSTR_ADDI, 29, 0, 55);
+        r_type(INSTR_DIV, 29, 1, 0);
+        i_type(INSTR_ADDI, 30, 0, 66);
+        i_type(INSTR_DIVI, 30, 1, 0);
+        i_type(INSTR_DIVI, 31, 1, -3);
         end_address = next_address;
         i_type(INSTR_BEQ, 0, 0, 0);         // self-loop
 
@@ -105,6 +111,9 @@ module cpu_tb #(
             failures++;
         end
 
+        check_register("div by zero", 29, 64'd55);
+        check_register("divi by zero", 30, 64'd66);
+        check_register("negative divi", 31, -64'sd33);
         check_register("add", 3, 64'd93);
         check_register("sub", 4, 64'd107);
         check_register("mul", 5, -64'sd700);

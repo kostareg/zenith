@@ -10,17 +10,18 @@ BUILD := build
 
 GENERATED := generated/keyboard_mmio_pkg.sv generated/keyboard_mmio.sv
 CPU := design/alu_pkg.sv design/bus_pkg.sv design/instructions.sv design/arithmetic_logic_unit.sv \
-	design/register_file.sv design/load_store_unit.sv design/cpu.sv
+	design/register_file.sv design/load_store_unit.sv design/multiplier.sv design/divider.sv design/cpu.sv
 MEM := tests/random_latency_mem.sv
 
 SRCS_arithmetic_logic_unit_tb := design/alu_pkg.sv design/arithmetic_logic_unit.sv
 SRCS_keyboard_tb              := $(GENERATED) design/keyboard.sv
+SRCS_muldiv_tb                := design/multiplier.sv design/divider.sv
 SRCS_load_store_tb            := design/bus_pkg.sv design/load_store_unit.sv $(MEM)
 SRCS_control_flow_tb          := $(CPU) $(MEM)
 SRCS_cpu_tb                   := $(CPU) $(MEM)
 SRCS_soc_tb                   := $(CPU) design/bram.sv design/soc.sv
 
-TESTS := arithmetic_logic_unit_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb
+TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb
 
 VFLAGS := --binary --timing --timescale 1ns/1ps -Wno-fatal -Wno-TIMESCALEMOD -j 0
 
@@ -51,4 +52,5 @@ build: $(GENERATED)
 	@test -f $(BUILD)/$(TOP)/ok || { echo "build failed: see $(BUILD)/vivado.log"; exit 1; }
 
 clean:
-	rm -rf $(BUILD) $(GENERATED)
+	@# keeps build/fhs, the Vivado wrapper
+	rm -rf $(filter-out $(BUILD)/fhs,$(wildcard $(BUILD)/*)) $(GENERATED)

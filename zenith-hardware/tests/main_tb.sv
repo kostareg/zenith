@@ -7,6 +7,10 @@ module main_tb;
         .finish_on_done(1'b0)
     ) alu_tests();
 
+    muldiv_tb #(
+        .finish_on_done(1'b0)
+    ) muldiv_tests();
+
     load_store_tb #(
         .finish_on_done(1'b0)
     ) load_store_tests();
@@ -28,7 +32,7 @@ module main_tb;
     ) soc_tests();
 
     initial begin
-        #1000000;
+        #10000000;
         $finish;
     end
 

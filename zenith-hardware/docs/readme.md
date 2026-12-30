@@ -35,6 +35,7 @@ top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.
 | Module | Role |
 | ------ | ---- |
 | `cpu` | multi-cycle processor |
+| `multiplier`, `divider` | multiply in 5 cycles, divide in about 66 |
 | `load_store_unit` | instruction fetches, loads and stores, including ones that cross an 8-byte boundary |
 | `bram` | main memory in block RAM, 1 MiB by default |
 | `soc` | processor and memory |

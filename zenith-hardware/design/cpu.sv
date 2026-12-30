@@ -22,7 +22,8 @@ module cpu
         FETCH_WAIT  = 3'd1,
         DECODE      = 3'd2,
         EXECUTE     = 3'd3,
-        MEMORY_WAIT = 3'd4
+        MEMORY_WAIT = 3'd4,
+        MULDIV_WAIT = 3'd5
     } state_t;
     state_t state;
 
@@ -41,7 +42,7 @@ module cpu
     assign imm15  = {{49{instruction[31]}}, instruction[31:17]};
     assign imm20  = {{44{instruction[31]}}, instruction[31:12]};
 
-    logic is_register, is_immediate, is_load, is_store, is_branch;
+    logic is_register, is_immediate, is_load, is_store, is_branch, is_mul, is_div;
     alu_op_t decoded_op;
     always_comb begin
         is_register  = 1'b0;
@@ -49,12 +50,14 @@ module cpu
         is_load      = 1'b0;
         is_store     = 1'b0;
         is_branch    = 1'b0;
+        is_mul       = 1'b0;
+        is_div       = 1'b0;
         decoded_op   = ADD;
         case (opcode)
             INSTR_ADD:  begin is_register = 1'b1; decoded_op = ADD;     end
             INSTR_SUB:  begin is_register = 1'b1; decoded_op = SUB;     end
-            INSTR_MUL:  begin is_register = 1'b1; decoded_op = MUL;     end
-            INSTR_DIV:  begin is_register = 1'b1; decoded_op = DIV;     end
+            INSTR_MUL:  begin is_register = 1'b1; is_mul = 1'b1;          end
+            INSTR_DIV:  begin is_register = 1'b1; is_div = 1'b1;          end
             INSTR_AND:  begin is_register = 1'b1; decoded_op = BIT_AND; end
             INSTR_OR:   begin is_register = 1'b1; decoded_op = BIT_OR;  end
             INSTR_XOR:  begin is_register = 1'b1; decoded_op = BIT_XOR; end
@@ -64,8 +67,8 @@ module cpu
             INSTR_SLA:  begin is_register = 1'b1; decoded_op = SLA;     end
             INSTR_SRA:  begin is_register = 1'b1; decoded_op = SRA;     end
             INSTR_ADDI: begin is_immediate = 1'b1; decoded_op = ADD; end
-            INSTR_MULI: begin is_immediate = 1'b1; decoded_op = MUL; end
-            INSTR_DIVI: begin is_immediate = 1'b1; decoded_op = DIV; end
+            INSTR_MULI: begin is_immediate = 1'b1; is_mul = 1'b1;    end
+            INSTR_DIVI: begin is_immediate = 1'b1; is_div = 1'b1;    end
             INSTR_L8, INSTR_L16, INSTR_L32, INSTR_L64: is_load = 1'b1;
             INSTR_S8, INSTR_S16, INSTR_S32, INSTR_S64: is_store = 1'b1;
             INSTR_BEQ, INSTR_BNE, INSTR_BGE, INSTR_BLE, INSTR_BGT, INSTR_BLT: is_branch = 1'b1;
@@ -104,6 +107,28 @@ module cpu
         .alu_b(alu_b),
         .alu_op(alu_op),
         .alu_out(alu_out)
+    );
+
+    logic mul_done, div_done, div_by_zero;
+    logic [63:0] product, quotient;
+    multiplier mul (
+        .clock(clock),
+        .reset(reset),
+        .start(state == EXECUTE && is_mul),
+        .a(alu_a),
+        .b(alu_b),
+        .done(mul_done),
+        .product(product)
+    );
+    divider div (
+        .clock(clock),
+        .reset(reset),
+        .start(state == EXECUTE && is_div),
+        .dividend(alu_a),
+        .divisor(alu_b),
+        .done(div_done),
+        .by_zero(div_by_zero),
+        .quotient(quotient)
     );
 
     // instruction fetches and data accesses share the load/store unit
@@ -160,7 +185,9 @@ module cpu
 
             EXECUTE: begin
                 state <= FETCH;
-                if (is_register || is_immediate) begin
+                if (is_mul || is_div) begin
+                    state <= MULDIV_WAIT;
+                end else if (is_register || is_immediate) begin
                     data_w <= alu_out;
                     rf_w <= 1'b1;
                 end else if (is_load || is_store) begin
@@ -178,6 +205,12 @@ module cpu
             MEMORY_WAIT: if (lsu_done) begin
                 data_w <= lsu_rdata;
                 rf_w <= is_load;
+                state <= FETCH;
+            end
+
+            MULDIV_WAIT: if (mul_done || div_done) begin
+                data_w <= is_mul ? product : quotient;
+                rf_w <= !(is_div && div_by_zero);     // rd keeps its value, until there are traps
                 state <= FETCH;
             end
 
