@@ -8,20 +8,24 @@ PEAKRDL   ?= env -u LD_LIBRARY_PATH peakrdl
 
 BUILD := build
 
-GENERATED := generated/keyboard_mmio_pkg.sv generated/keyboard_mmio.sv
+KEYBOARD  := generated/keyboard_mmio_pkg.sv generated/keyboard_mmio.sv design/keyboard.sv
+UART      := generated/uart_mmio_pkg.sv generated/uart_mmio.sv design/uart.sv
+GENERATED := $(filter generated/%,$(KEYBOARD) $(UART))
 CPU := design/alu_pkg.sv design/bus_pkg.sv design/instructions.sv design/arithmetic_logic_unit.sv \
 	design/register_file.sv design/load_store_unit.sv design/multiplier.sv design/divider.sv design/cpu.sv
 MEM := tests/random_latency_mem.sv
 
 SRCS_arithmetic_logic_unit_tb := design/alu_pkg.sv design/arithmetic_logic_unit.sv
-SRCS_keyboard_tb              := $(GENERATED) design/keyboard.sv
+SRCS_keyboard_tb              := $(KEYBOARD)
+SRCS_uart_tb                  := $(UART)
 SRCS_muldiv_tb                := design/multiplier.sv design/divider.sv
 SRCS_load_store_tb            := design/bus_pkg.sv design/load_store_unit.sv $(MEM)
 SRCS_control_flow_tb          := $(CPU) $(MEM)
 SRCS_cpu_tb                   := $(CPU) $(MEM)
-SRCS_soc_tb                   := $(CPU) design/bram.sv design/soc.sv
+SRCS_soc_tb                   := $(CPU) design/soc_pkg.sv design/bus_interconnect.sv design/bus_to_apb.sv \
+	design/bram.sv $(KEYBOARD) $(UART) design/soc.sv
 
-TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb
+TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb uart_tb
 
 VFLAGS := --binary --timing --timescale 1ns/1ps -Wno-fatal -Wno-TIMESCALEMOD -j 0
 
@@ -32,8 +36,8 @@ VFLAGS := --binary --timing --timescale 1ns/1ps -Wno-fatal -Wno-TIMESCALEMOD -j 
 test: $(addprefix run-,$(TESTS))
 	@echo "HDL tests OK ($(words $(TESTS)) passed)"
 
-$(GENERATED) &: rdl/keyboard_mmio.rdl
-	$(PEAKRDL) regblock $< -o generated --cpuif apb3-flat --top keyboard_mmio
+generated/%_pkg.sv generated/%.sv: rdl/%.rdl
+	$(PEAKRDL) regblock $< -o generated --cpuif apb3-flat --top $*
 
 $(BUILD)/%/sim: tests/%.sv $$(SRCS_$$*) Makefile
 	@mkdir -p $(@D)

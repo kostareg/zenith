@@ -10,6 +10,7 @@ Sources can be found in `rdl`, and outputs can be generated with:
 peakrdl regblock rdl/keyboard_mmio.rdl -o generated --cpuif apb3-flat --top keyboard_mmio
 peakrdl markdown rdl/keyboard_mmio.rdl -o docs/keyboard_mmio.md --top top
 peakrdl html rdl/keyboard_mmio.rdl -o ../zenith-web/public/rdl/keyboard/
+peakrdl regblock rdl/uart_mmio.rdl -o generated --cpuif apb3-flat --top uart_mmio
 ```
 
 ## Testing and building
@@ -38,7 +39,10 @@ top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.
 | `multiplier`, `divider` | multiply in 5 cycles, divide in about 66 |
 | `load_store_unit` | instruction fetches, loads and stores, including ones that cross an 8-byte boundary |
 | `bram` | main memory in block RAM, 1 MiB by default |
-| `soc` | processor and memory |
+| `bus_interconnect` | address decoding, see the memory map in the specification |
+| `bus_to_apb` | connects 32-bit device registers to the bus |
+| `keyboard`, `uart` | peripherals |
+| `soc` | processor, memories and peripherals |
 
 The memory bus is defined in `design/bus_pkg.sv`.
 

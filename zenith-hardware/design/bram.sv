@@ -3,15 +3,20 @@
 /**
  * @brief block RAM on the memory bus
  *
+ * With READ_ONLY set, writes are ignored and the contents come from INIT_FILE.
  * Addresses at or above BYTES read as zero and ignore writes. The read data passes
  * through a second register, for timing across the many block RAMs of a large memory.
  *
- * @param BYTES size, a power of two
+ * @param BYTES     size, a power of two
+ * @param READ_ONLY ignore writes
+ * @param INIT_FILE $readmemh file of 64-bit words, or none
  */
 module bram
     import bus_pkg::*;
 #(
-    parameter int unsigned BYTES = 1 << 20
+    parameter int unsigned BYTES = 1 << 20,
+    parameter bit          READ_ONLY = 1'b0,
+    parameter              INIT_FILE = ""
 ) (
     input  logic     clock,
     input  logic     reset,
@@ -22,6 +27,8 @@ module bram
     localparam int unsigned INDEX_BITS = $clog2(WORDS);
 
     (* ram_style = "block" *) logic [63:0] mem [0:WORDS-1];
+
+    initial if (INIT_FILE != "") $readmemh(INIT_FILE, mem);
 
     logic [INDEX_BITS-1:0] index;
     logic in_range, accept;
@@ -39,7 +46,7 @@ module bram
 
     always_ff @(posedge clock) begin
         if (accept) begin
-            if (bus_req.write && in_range)
+            if (!READ_ONLY && bus_req.write && in_range)
                 for (int i = 0; i < 8; i++)
                     if (bus_req.strb[i]) mem[index][8*i +: 8] <= bus_req.wdata[8*i +: 8];
             read_word <= mem[index];

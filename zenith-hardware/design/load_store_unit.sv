@@ -45,7 +45,7 @@ module load_store_unit
 
     assign bus_req.valid = state == REQUEST;
     assign bus_req.write = write_q;
-    assign bus_req.addr  = {addr_q[63:3] + 61'(second), 3'b000};
+    assign bus_req.addr  = {addr_q[63:3], 3'b000};
     assign bus_req.wdata = second ? wdata_q[127:64] : wdata_q[63:0];
     assign bus_req.strb  = second ? strb_q[15:8] : strb_q[7:0];
 
@@ -73,6 +73,7 @@ module load_store_unit
 
                 if (!second && strb_q[15:8] != 8'd0) begin
                     second <= 1'b1;
+                    addr_q[63:3] <= addr_q[63:3] + 61'd1;
                     state  <= REQUEST;
                 end else begin
                     state <= FINISH;

@@ -1,0 +1,62 @@
+// Zenith v0.1.0 UART MMIO register definition.
+//
+// Absolute MMIO range:
+//   0xFFFF_FFFF_FFA0_1000 - 0xFFFF_FFFF_FFA0_100F
+//
+// Register offsets below are relative to 0xFFFF_FFFF_FFA0_1000.
+// All registers are little-endian 32-bit MMIO registers.
+
+addrmap uart_mmio {
+    name = "Zenith UART MMIO";
+    desc = "Zenith v0.1.0 serial port: 115200 baud, 8 data bits, no parity, 1 stop bit.";
+
+    default regwidth = 32;
+    default accesswidth = 32;
+
+    reg {
+        name = "Status";
+        desc = "Serial port status.";
+
+        field {
+            sw = r;
+            hw = w;
+            desc = "RX_READY: set to 1 when RX_DATA holds a received byte.";
+        } rx_ready[0:0] = 0;
+
+        field {
+            sw = r;
+            hw = w;
+            desc = "TX_READY: set to 1 when TX_DATA can be written.";
+        } tx_ready[1:1] = 0;
+
+        field {
+            sw = rw;
+            hw = r;
+            hwset;
+            onwrite = woclr;
+            desc = "RX_OVERFLOW: set if a received byte was dropped. Write 1 to clear.";
+        } rx_overflow[2:2] = 0;
+    } status @ 0x0000;
+
+    reg {
+        name = "Receive Data";
+        desc = "Read and remove the oldest received byte. Reads zero if there is none.";
+
+        field {
+            sw = r;
+            hw = w;
+            desc = "DATA: the received byte.";
+        } data[7:0] = 0;
+    } rx_data @ 0x0004;
+
+    reg {
+        name = "Transmit Data";
+        desc = "Write to send a byte. Ignored unless TX_READY is set.";
+
+        field {
+            sw = w;
+            hw = r;
+            desc = "DATA: the byte to send.";
+        } data[7:0] = 0;
+    } tx_data @ 0x0008;
+};

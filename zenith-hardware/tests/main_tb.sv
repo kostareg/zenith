@@ -19,6 +19,10 @@ module main_tb;
         .finish_on_done(1'b0)
     ) keyboard_tests();
 
+    uart_tb #(
+        .finish_on_done(1'b0)
+    ) uart_tests();
+
     control_flow_tb #(
         .finish_on_done(1'b0)
     ) control_tests();

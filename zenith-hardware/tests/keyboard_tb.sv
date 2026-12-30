@@ -192,6 +192,16 @@ module keyboard_tb #(
         end
     endtask
 
+    task automatic ps2_send_frame(input logic [7:0] scan_code, input logic bad_parity, input logic stop);
+        ps2_drive_bit(1'b0);
+        for (int i = 0; i < 8; i++)
+            ps2_drive_bit(scan_code[i]);
+        ps2_drive_bit(~(^scan_code) ^ bad_parity);
+        ps2_drive_bit(stop);
+        ps2_data = 1'b1;
+        repeat (4) @(posedge clock);
+    endtask
+
     initial begin
         reset_dut();
 
@@ -229,6 +239,22 @@ module keyboard_tb #(
         check_apb_read("overflow preserves count", FIFO_COUNT, 32'h0000_0010);
         apb_write(STATUS_CONTROL, STATUS_ENABLE | STATUS_OVERFLOW);
         check_apb_read("clear overflow status", STATUS_CONTROL, STATUS_ENABLE | STATUS_READY | STATUS_FULL);
+
+        apb_write(STATUS_CONTROL, STATUS_ENABLE | STATUS_CLEAR_FIFO);
+        ps2_send_frame(8'h1C, 1'b1, 1'b1);
+        check_apb_read("bad parity is dropped", FIFO_COUNT, 32'h0000_0000);
+        ps2_send_frame(8'h1C, 1'b0, 1'b0);
+        check_apb_read("bad stop bit is dropped", FIFO_COUNT, 32'h0000_0000);
+        ps2_send_byte(8'h1C);
+        check_apb_read("good frame after bad ones", FIFO_COUNT, 32'h0000_0001);
+
+        ps2_drive_bit(1'b0);
+        ps2_drive_bit(1'b1);
+        ps2_drive_bit(1'b1);
+        reset_dut();
+        apb_write(STATUS_CONTROL, STATUS_ENABLE);
+        ps2_send_byte(8'h1C);
+        check_apb_read("reset abandons a partial frame", FIFO_COUNT, 32'h0000_0001);
 
         if (failures == 0)
             $display("All keyboard tests passed.");

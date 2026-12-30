@@ -49,31 +49,35 @@ module keyboard (
     key_event_t new_event;
 
     // read the PS2 data, store in FIFO
-    always@(posedge clock) begin
+    always_ff @(posedge clock) begin
         has_new_event <= 1'b0;
-        if (ps2_falling_edge) if (ps2_on) begin
+        if (reset) begin
+            ps2_on <= 1'b0;
+            ps2_counter <= 4'd0;
+            ps2_parity <= 4'd0;
+            ps2_error <= 1'b0;
+        end else if (ps2_falling_edge) if (ps2_on) begin
             // we've reached the parity bit, perform an odd parity check
             if (ps2_counter == 4'd8) begin
                 ps2_error <= ps2_parity[0] == ps2_bit;
-                ps2_counter <= ps2_counter + 1;
+                ps2_counter <= ps2_counter + 1'b1;
             end
             // we've reached the STOP bit - ps2_data should be 1 here
             else if (ps2_counter == 4'd9) begin
-                ps2_error <= ps2_error | ~ps2_bit;
-                ps2_counter <= 1'b0;
+                ps2_counter <= 4'd0;
                 ps2_on <= 1'b0;
-                ps2_parity <= 4'b0000;
+                ps2_parity <= 4'd0;
 
-                // encode the new event
-                has_new_event <= 1'b1;
+                // encode the new event, unless the frame was bad
+                has_new_event <= !ps2_error && ps2_bit;
                 // todo: actually decode this
                 new_event <= '{key_code: 16'd5, pressed: 1'b1, repeat_: 1'b0};
             end
             // otherwise shift to the left and add the current bit
             else begin
                 ps2_current <= {ps2_bit, ps2_current[7:1]};
-                ps2_parity <= ps2_parity + ps2_bit;
-                ps2_counter <= ps2_counter + 1;
+                ps2_parity <= ps2_parity + 4'(ps2_bit);
+                ps2_counter <= ps2_counter + 1'b1;
             end
         end else if (ps2_bit == 0) ps2_on <= 1'b1;
     end
