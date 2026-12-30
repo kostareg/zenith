@@ -10,4 +10,57 @@ Sources can be found in `rdl`, and outputs can be generated with:
 peakrdl regblock rdl/keyboard_mmio.rdl -o generated --cpuif apb3-flat --top keyboard_mmio
 peakrdl markdown rdl/keyboard_mmio.rdl -o docs/keyboard_mmio.md --top top
 peakrdl html rdl/keyboard_mmio.rdl -o ../zenith-web/public/rdl/keyboard/
+peakrdl regblock rdl/uart_mmio.rdl -o generated --cpuif apb3-flat --top uart_mmio
 ```
+
+## Testing and building
+
+Tests run in Verilator, from inside `nix develop`:
+
+```bash
+make test
+```
+
+To synthesise, place and route with Vivado, and check timing:
+
+```bash
+make build                  # board_top, ends with a bitstream
+make build TOP=<module>     # one module out of context at 125 MHz
+```
+
+Set `VIVADO` if `vivado` is not on your `PATH`. On NixOS, run it through the wrapper described at the
+top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.
+
+## Structure
+
+| Module | Role |
+| ------ | ---- |
+| `cpu` | multi-cycle processor |
+| `multiplier`, `divider` | multiply in 5 cycles, divide in about 66 |
+| `load_store_unit` | instruction fetches, loads and stores, including ones that cross an 8-byte boundary |
+| `bram` | block RAM: the boot ROM, and main memory in simulation |
+| `axi_bridge` | connects the bus to the DDR3 controller, main memory on the board |
+| `bus_interconnect` | address decoding, see the memory map in the specification |
+| `bus_to_apb` | connects 32-bit device registers to the bus |
+| `keyboard`, `uart` | peripherals |
+| `scan_code_decoder` | PS/2 scan codes to the key events of `keyboard` |
+| `soc` | processor, memories and peripherals |
+
+The memory bus is defined in `design/bus_pkg.sv`.
+
+## Running a program on the board
+
+After configuration, and once the DDR3 is calibrated, the processor runs the boot ROM (`boot/loader.zasm`), which waits for a Zelf program on the
+serial port (115200 baud), copies it into DDR3 and starts it. The board's USB bridge provides the port.
+
+```bash
+make build/programs/hello.zelf                  # from tests/programs/hello.zasm
+tools/zload.py /dev/ttyACM0 build/programs/hello.zelf
+```
+
+The serial port's device name depends on your system. To load another program, press PROGRAM to configure the
+FPGA again. The keyboard is on the PS/2 socket PS1.
+
+To build the boot ROM and the test programs without Vivado, run `make test`. Opening the project in Vivado needs
+`build/loader.hex`, so run `make build/loader.hex` first.
+

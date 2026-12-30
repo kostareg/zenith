@@ -1,0 +1,19 @@
+# print a string from the data section over the UART
+.main
+    addi a7, zero, -1536
+    muli a7, a7, 4096
+    addi a7, a7, 4096
+    addi a5, zero, 2
+    addi t1, zero, message
+    next: l8 t0, t1, 0
+    beq t0, zero, done
+    wait: l32 t2, a7, 0
+    and t2, t2, a5
+    beq t2, zero, wait
+    s8 t0, a7, 8
+    addi t1, t1, 1
+    j next
+    done: j done
+
+.data
+    message: .byte 72, 101, 108, 108, 111, 10, 0

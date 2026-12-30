@@ -1,5 +1,7 @@
 `timescale 1ns / 1ps
 
+import alu_pkg::*;
+
 module arithmetic_logic_unit_tb #(
     parameter bit finish_on_done = 1'b1
 );
@@ -51,14 +53,6 @@ module arithmetic_logic_unit_tb #(
         check("SUB underflow", SUB, 64'd3, 64'd10, 64'hFFFF_FFFF_FFFF_FFF9);
         check("SUB zero", SUB, 64'h1234_5678_9ABC_DEF0, 64'h1234_5678_9ABC_DEF0, 64'd0);
 
-        check("MUL positive", MUL, 64'd6, 64'd7, 64'd42);
-        check("MUL zero", MUL, 64'd12345, 64'd0, 64'd0);
-        check("MUL signed bits", MUL, 64'hFFFF_FFFF_FFFF_FFFC, 64'd3, 64'hFFFF_FFFF_FFFF_FFF4);
-
-        check("DIV positive", DIV, 64'd42, 64'd7, 64'd6);
-        check("DIV negative dividend", DIV, 64'hFFFF_FFFF_FFFF_FFD9, 64'd5, 64'hFFFF_FFFF_FFFF_FFF9);
-        check("DIV negative divisor", DIV, 64'd45, 64'hFFFF_FFFF_FFFF_FFF7, 64'hFFFF_FFFF_FFFF_FFFB);
-
         check("BIT_AND mixed", BIT_AND, 64'hF0F0_F0F0_F0F0_F0F0, 64'h0FF0_00FF_FF00_1234, 64'h00F0_00F0_F000_1030);
         check("BIT_AND all ones", BIT_AND, 64'hFFFF_FFFF_FFFF_FFFF, 64'h1234_5678_9ABC_DEF0, 64'h1234_5678_9ABC_DEF0);
         check("BIT_AND sparse", BIT_AND, 64'h8000_0000_0000_0001, 64'h0000_0000_0000_0001, 64'd1);
@@ -94,7 +88,7 @@ module arithmetic_logic_unit_tb #(
         if (failures == 0)
             $display("All ALU tests passed.");
         else
-            $error("%0d ALU test(s) failed.", failures);
+            $fatal(1, "%0d ALU test(s) failed.", failures);
 
         if (finish_on_done)
             $finish;

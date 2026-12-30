@@ -12,6 +12,10 @@
     bun
     emscripten
 
+    # HDL simulation and the FPGA tools
+    python3
+    verilator
+
     # SystemRDL
     python3Packages.peakrdl
     python3Packages.peakrdl-regblock

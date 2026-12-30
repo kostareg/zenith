@@ -45,38 +45,54 @@ module keyboard (
     logic [3:0] ps2_parity = 4'b0000;
     logic ps2_error = 1'b0;
 
-    logic has_new_event;
-    key_event_t new_event;
+    logic byte_valid, byte_error;
 
-    // read the PS2 data, store in FIFO
-    always@(posedge clock) begin
-        has_new_event <= 1'b0;
-        if (ps2_falling_edge) if (ps2_on) begin
+    // receive PS/2 frames; ps2_current holds the byte while byte_valid is set
+    always_ff @(posedge clock) begin
+        byte_valid <= 1'b0;
+        byte_error <= 1'b0;
+        if (reset) begin
+            ps2_on <= 1'b0;
+            ps2_counter <= 4'd0;
+            ps2_parity <= 4'd0;
+            ps2_error <= 1'b0;
+        end else if (ps2_falling_edge) if (ps2_on) begin
             // we've reached the parity bit, perform an odd parity check
             if (ps2_counter == 4'd8) begin
                 ps2_error <= ps2_parity[0] == ps2_bit;
-                ps2_counter <= ps2_counter + 1;
+                ps2_counter <= ps2_counter + 1'b1;
             end
             // we've reached the STOP bit - ps2_data should be 1 here
             else if (ps2_counter == 4'd9) begin
-                ps2_error <= ps2_error | ~ps2_bit;
-                ps2_counter <= 1'b0;
+                ps2_counter <= 4'd0;
                 ps2_on <= 1'b0;
-                ps2_parity <= 4'b0000;
+                ps2_parity <= 4'd0;
 
-                // encode the new event
-                has_new_event <= 1'b1;
-                // todo: actually decode this
-                new_event <= '{key_code: 16'd5, pressed: 1'b1, repeat_: 1'b0};
+                byte_valid <= !ps2_error && ps2_bit;
+                byte_error <= ps2_error || !ps2_bit;
             end
             // otherwise shift to the left and add the current bit
             else begin
                 ps2_current <= {ps2_bit, ps2_current[7:1]};
-                ps2_parity <= ps2_parity + ps2_bit;
-                ps2_counter <= ps2_counter + 1;
+                ps2_parity <= ps2_parity + 4'(ps2_bit);
+                ps2_counter <= ps2_counter + 1'b1;
             end
         end else if (ps2_bit == 0) ps2_on <= 1'b1;
     end
+
+    logic has_new_event;
+    key_event_t new_event;
+    scan_code_decoder decoder (
+        .clock,
+        .reset,
+        .byte_valid,
+        .byte_in(ps2_current),
+        .byte_error,
+        .event_valid(has_new_event),
+        .key_code(new_event.key_code),
+        .pressed(new_event.pressed),
+        .repeat_(new_event.repeat_)
+    );
 
     keyboard_mmio__in_t hwif_in;
     keyboard_mmio__out_t hwif_out;

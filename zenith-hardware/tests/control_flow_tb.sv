@@ -1,5 +1,6 @@
 `timescale 1ns / 1ps
 
+import bus_pkg::*;
 import zenith_instructions::*;
 
 module control_flow_tb #(
@@ -9,15 +10,13 @@ module control_flow_tb #(
     reg clock = 0;
     always #5 clock = ~clock;
 
-    logic [3:0] digit;
-    logic [7:0] led_out;
+    logic reset = 1'b1;
+    bus_req_t bus_req;
+    bus_rsp_t bus_rsp;
     int failures = 0;
 
-    main dut (
-        .clock(clock),
-        .digit(digit),
-        .led_out(led_out)
-    );
+    cpu dut (.*);
+    random_latency_mem mem (.clock, .bus_req, .bus_rsp);
 
     function automatic logic [31:0] encode_register(
         input logic [6:0] opcode,
@@ -50,10 +49,10 @@ module control_flow_tb #(
         input logic [31:0] instruction
     );
         begin
-            dut.mem.mem[address]     = instruction[7:0];
-            dut.mem.mem[address + 1] = instruction[15:8];
-            dut.mem.mem[address + 2] = instruction[23:16];
-            dut.mem.mem[address + 3] = instruction[31:24];
+            mem.bytes[address]     = instruction[7:0];
+            mem.bytes[address + 1] = instruction[15:8];
+            mem.bytes[address + 2] = instruction[23:16];
+            mem.bytes[address + 3] = instruction[31:24];
         end
     endtask
 
@@ -103,7 +102,7 @@ module control_flow_tb #(
 
     initial begin
         for (int i = 0; i < 4096; i++)
-            dut.mem.mem[i] = 8'd0;
+            mem.bytes[i] = 8'd0;
         for (int i = 0; i < 32; i++)
             dut.rf.registers[i] = 64'd0;
 
@@ -138,7 +137,10 @@ module control_flow_tb #(
         set_instruction(112, encode_immediate(INSTR_ADDI, 5'd19, 5'd0, 19));    // r19 = 19
         set_instruction(116, encode_immediate(INSTR_BEQ,  5'd0, 5'd0, 0));      // self-loop
 
-        wait_for_fetch_pc(64'd116, 200);
+        repeat (3) @(posedge clock);
+        @(negedge clock) reset = 1'b0;
+
+        wait_for_fetch_pc(64'd116, 2000);
         repeat (4) begin
             @(posedge clock);
             #1;
@@ -163,7 +165,7 @@ module control_flow_tb #(
         if (failures == 0)
             $display("All control flow tests passed.");
         else
-            $error("%0d control flow test(s) failed.", failures);
+            $fatal(1, "%0d control flow test(s) failed.", failures);
 
         if (finish_on_done)
             $finish;

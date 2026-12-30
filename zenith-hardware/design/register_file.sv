@@ -23,12 +23,10 @@ module register_file(
 );
     logic [63:0] registers [0:31];
 
-    initial registers[0] = 64'd0;
+    assign data_a = reg_a == 5'd0 ? 64'd0 : registers[reg_a];
+    assign data_b = reg_b == 5'd0 ? 64'd0 : registers[reg_b];
 
-    assign data_a = registers[reg_a];
-    assign data_b = registers[reg_b];
-
-    always@(posedge clock)
+    always_ff @(posedge clock)
         if (rf_w && reg_w != 5'd0)
             registers[reg_w] <= data_w;
 endmodule

@@ -1,0 +1,87 @@
+# Boot ROM: receive a Zelf program over the UART, copy its data to address 0
+# and its code to 0x80000, then jump to its entry point.
+#
+# a7 = UART registers, a6 = RX_READY mask, s6 = 0x80000
+.main
+    addi a7, zero, -1536
+    muli a7, a7, 4096
+    addi a7, a7, 4096
+    addi a6, zero, 1
+    addi s6, zero, 128
+    muli s6, s6, 4096
+    addi t2, zero, 90           # Z
+    addi t3, zero, 69           # E
+    addi t4, zero, 76           # L
+    addi t5, zero, 70           # F
+
+    # wait for the magic number, discarding anything else
+    hunt: jal ra, getbyte
+    bne t0, t2, hunt
+    got_z: jal ra, getbyte
+    beq t0, t2, got_z
+    bne t0, t3, hunt
+    jal ra, getbyte
+    bne t0, t4, hunt
+    jal ra, getbyte
+    bne t0, t5, hunt
+
+    # name length, reserved and name
+    addi s2, zero, 12
+    skip: jal ra, getbyte
+    addi s2, s2, -1
+    bne s2, zero, skip
+
+    jal s7, getquad
+    add s3, a0, zero            # data size
+    jal s7, getquad
+    add s4, a0, zero            # code size
+    jal s7, getquad
+    add s5, a0, zero            # entry offset
+
+    blt s3, zero, hunt
+    bgt s3, s6, hunt
+    blt s4, zero, hunt
+    bgt s4, s6, hunt
+    blt s5, zero, hunt
+    bge s5, s4, hunt
+
+    addi s2, zero, 0
+    data: bge s2, s3, data_done
+    jal ra, getbyte
+    s8 t0, s2, 0
+    addi s2, s2, 1
+    j data
+
+    data_done: addi s2, zero, 0
+    code: bge s2, s4, run
+    jal ra, getbyte
+    add t1, s6, s2
+    s8 t0, t1, 0
+    addi s2, s2, 1
+    j code
+
+    # a0, a1: no arguments; a2, a3: the data section
+    run: addi a0, zero, 0
+    addi a1, zero, 0
+    addi a2, zero, 0
+    add a3, s3, zero
+    add t0, s6, s5
+    jalr zero, t0, 0
+
+    # t0 = the next byte received
+    getbyte: l32 t1, a7, 0
+    and t1, t1, a6
+    beq t1, zero, getbyte
+    l32 t0, a7, 4
+    jalr zero, ra, 0
+
+    # a0 = the next eight bytes, little-endian; returns through s7
+    getquad: addi a0, zero, 0
+    addi a1, zero, 0
+    addi a2, zero, 64
+    quad_byte: jal ra, getbyte
+    sll t0, t0, a1
+    or a0, a0, t0
+    addi a1, a1, 8
+    blt a1, a2, quad_byte
+    jalr zero, s7, 0

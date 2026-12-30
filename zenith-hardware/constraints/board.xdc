@@ -35,3 +35,8 @@ set_property -quiet -dict {PACKAGE_PIN H14 IOSTANDARD LVCMOS33} [get_ports -quie
 set_property -quiet -dict {PACKAGE_PIN AB11 IOSTANDARD DIFF_SSTL15} [get_ports -quiet sys_clk_p]
 set_property -quiet -dict {PACKAGE_PIN AC11 IOSTANDARD DIFF_SSTL15} [get_ports -quiet sys_clk_n]
 create_clock -quiet -period 5.000 [get_ports -quiet sys_clk_p]
+
+# serial and PS/2 lines have no timing relationship to the clock; the design synchronises its inputs
+set_false_path -quiet -from [get_ports -quiet {uart_rx ps1_1 ps1_5}]
+set_false_path -quiet -to [get_ports -quiet uart_tx]
+
