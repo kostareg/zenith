@@ -1,0 +1,18 @@
+mount 0
+FIRST.TXT 700 ok
+first.txt 700 ok
+/bin/deep/pattern.txt 5000 ok
+bin/deep/../deep/./pattern.txt 5000 ok
+bin/../FIRST.TXT 700 ok
+many/LAST.TXT 700 ok
+EMPTY.TXT 0 ok
+GAP.TXT -2
+nothing.txt -2
+bin -3
+bin/ -3
+FIRST.TXT/ -2
+FIRST.TXT/x -2
+bin//child.zlf -1
+/ -1
+toolongname.txt -2
+small buffer -7

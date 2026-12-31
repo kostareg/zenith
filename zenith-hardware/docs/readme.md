@@ -43,6 +43,7 @@ top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.
 | `bus_interconnect` | address decoding, see the memory map in the specification |
 | `bus_to_apb` | connects 32-bit device registers to the bus |
 | `keyboard`, `uart` | peripherals |
+| `sd_card` | the block device: reads sectors from an SD card in SPI mode |
 | `scan_code_decoder` | PS/2 scan codes to the key events of `keyboard` |
 | `soc` | processor, memories and peripherals |
 

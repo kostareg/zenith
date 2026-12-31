@@ -16,6 +16,7 @@ TOOLCHAIN ?= $(BUILD)/toolchain
 
 KEYBOARD  := generated/keyboard_mmio_pkg.sv generated/keyboard_mmio.sv design/scan_code_decoder.sv design/keyboard.sv
 UART      := generated/uart_mmio_pkg.sv generated/uart_mmio.sv design/uart.sv
+SD        := design/bus_pkg.sv design/sd_card.sv
 GENERATED := $(filter generated/%,$(KEYBOARD) $(UART))
 CPU := design/alu_pkg.sv design/bus_pkg.sv design/instructions.sv design/arithmetic_logic_unit.sv \
 	design/register_file.sv design/load_store_unit.sv design/multiplier.sv design/divider.sv design/cpu.sv
@@ -29,13 +30,15 @@ SRCS_load_store_tb            := design/bus_pkg.sv design/load_store_unit.sv $(M
 SRCS_control_flow_tb          := $(CPU) $(MEM)
 SRCS_cpu_tb                   := $(CPU) $(MEM)
 SRCS_soc_tb                   := $(CPU) design/soc_pkg.sv design/bus_interconnect.sv design/bus_to_apb.sv \
-	design/bram.sv $(KEYBOARD) $(UART) design/soc.sv
+	design/bram.sv $(KEYBOARD) $(UART) design/sd_card.sv design/soc.sv
 
 SRCS_boot_tb                  := $(SRCS_soc_tb) design/axi_bridge.sv tests/axi_memory_model.sv
 SRCS_boot_ddr_tb              := $(SRCS_boot_tb) tests/boot_tb.sv
+SRCS_sd_card_tb               := $(SD) tests/sd_card_model.sv
+SRCS_fat32_tb                 := $(SRCS_soc_tb) tests/sd_card_model.sv
 SRCS_axi_bridge_tb            := design/bus_pkg.sv design/load_store_unit.sv design/axi_bridge.sv tests/axi_memory_model.sv
 
-TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb uart_tb boot_tb axi_bridge_tb boot_ddr_tb
+TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb uart_tb boot_tb axi_bridge_tb boot_ddr_tb sd_card_tb fat32_tb
 
 # the toolchain, and the programs it builds: the boot ROM and the test programs
 ASSEMBLER := $(TOOLCHAIN)/zasm
@@ -85,6 +88,21 @@ $(LOADER): boot/loader.zasm tools/zelf2hex.py $(ASSEMBLER)
 	$(HOSTENV) python3 tools/zelf2hex.py $(basename $@).d/out.zlf $@
 
 run-boot_tb run-boot_ddr_tb: $(LOADER) $(PROGRAMS)
+
+# the disk images and programs of the storage tests; the FAT32 ones are shared with the emulator
+DISK_TESTS := ../zenith-emulator/tests
+
+$(BUILD)/sd/disk.img: $(DISK_TESTS)/make_image.sh $(wildcard $(DISK_TESTS)/programs/*.c ../zenith-libc/*.h) $(ASSEMBLER) $(COMPILER)
+	@mkdir -p $(@D)
+	$(HOSTENV) $(DISK_TESTS)/make_image.sh $(abspath $(COMPILER)) $(abspath $(ASSEMBLER)) $(abspath $(@D))
+
+# 16 sectors, byte i of sector s being (s * 7 + i) % 251
+$(BUILD)/sd/pattern.img:
+	@mkdir -p $(@D)
+	$(HOSTENV) python3 -c 'import sys; sys.stdout.buffer.write(bytes((s * 7 + i) % 251 for s in range(16) for i in range(512)))' > $@
+
+run-sd_card_tb: $(BUILD)/sd/pattern.img
+run-fat32_tb: $(BUILD)/sd/disk.img
 
 $(BUILD)/%/sim: tests/%.sv $$(SRCS_$$*) Makefile
 	@mkdir -p $(@D)

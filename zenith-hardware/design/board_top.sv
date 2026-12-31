@@ -13,6 +13,10 @@ module board_top
     input  logic        ps1_5,     // keyboard clock (pin 5)
     input  logic        uart_rx,
     output logic        uart_tx,
+    output logic        sd_clk,    // SD card in SPI mode: clock, CMD, DAT0 and DAT3
+    output logic        sd_cmd,
+    input  logic        sd_d0,
+    output logic        sd_d3,
     input  logic        sys_clk_p,
     input  logic        sys_clk_n,
     inout  wire  [63:0] ddr3_dq,
@@ -70,6 +74,10 @@ module board_top
         .ps2_data(ps1_1),
         .uart_rx(uart_rx),
         .uart_tx(uart_tx),
+        .sd_clk(sd_clk),
+        .sd_mosi(sd_cmd),
+        .sd_miso(sd_d0),
+        .sd_cs_n(sd_d3),
         .ram_req(ram_req),
         .ram_rsp(ram_rsp)
     );

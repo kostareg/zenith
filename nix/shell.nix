@@ -16,6 +16,10 @@
     python3
     verilator
 
+    # disk images for the storage tests
+    dosfstools
+    mtools
+
     # SystemRDL
     python3Packages.peakrdl
     python3Packages.peakrdl-regblock

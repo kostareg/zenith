@@ -13,6 +13,8 @@ void __zenith_disk_wait(void) {
 
 int disk_present(void) {
     uint32_t* registers = __ZENITH_DISK_REGISTERS;
+    // a card is still starting just after reset
+    __zenith_disk_wait();
     return (registers[2] & 4) != 0;
 }
 
@@ -23,7 +25,6 @@ int disk_read(uint32_t sector, uint8_t* destination) {
 
     if (!disk_present()) return -1;
 
-    __zenith_disk_wait();
     registers[0] = sector;
     registers[1] = 1;
     __zenith_disk_wait();

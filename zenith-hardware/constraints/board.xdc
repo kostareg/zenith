@@ -36,6 +36,11 @@ set_property -quiet -dict {PACKAGE_PIN AB11 IOSTANDARD DIFF_SSTL15} [get_ports -
 set_property -quiet -dict {PACKAGE_PIN AC11 IOSTANDARD DIFF_SSTL15} [get_ports -quiet sys_clk_n]
 create_clock -quiet -period 5.000 [get_ports -quiet sys_clk_p]
 
+# the card drives DAT0 only while it is selected
+set_property -quiet PULLUP true [get_ports -quiet sd_d0]
+set_false_path -quiet -from [get_ports -quiet sd_d0]
+set_false_path -quiet -to [get_ports -quiet {sd_clk sd_cmd sd_d3}]
+
 # serial and PS/2 lines have no timing relationship to the clock; the design synchronises its inputs
 set_false_path -quiet -from [get_ports -quiet {uart_rx ps1_1 ps1_5}]
 set_false_path -quiet -to [get_ports -quiet uart_tx]

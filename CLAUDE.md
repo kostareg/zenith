@@ -27,11 +27,13 @@ language model (such as SmolLM) on it unaided. It is primarily a learning projec
 
 - The CPU runs programs from DDR3 through an AXI bridge to the memory controller, on its 125 MHz user clock.
   A boot ROM loads Zelf executables over the UART into memory at 0x80000; the stack grows down from there.
-- Peripherals in RTL: PS/2 keyboard (scan code set 2 to USB HID codes) and UART. Unmapped addresses read
-  zero. There are no traps yet; divide by zero leaves `rd` unchanged, as in the emulator.
+- Peripherals in RTL: PS/2 keyboard (scan code set 2 to USB HID codes), UART, and a read-only block device
+  on an SD card in SPI mode. Unmapped addresses read zero. There are no traps yet; divide by zero leaves `rd` unchanged, as in the emulator.
 - Multiply and divide take several cycles. The emulator's memory is 1 MiB.
-- `board_top` met timing in Vivado. Nothing has run on a physical board.
-- Not in RTL: tensor and system instructions, VGA, mouse, SD.
+- `board_top` met timing in Vivado before the SD controller was added, and has not been rebuilt since. Nothing has run on a physical board.
+- Not in RTL: tensor and system instructions, VGA, mouse, SD writes.
+- `zenith-libc` reads FAT32 (`fat32.h`) and runs programs from the card (`exec.h`); test both with
+  `zenith-emulator/tests/fat32_test.sh`, and in simulation with `make test`.
 
 ## PCB state
 

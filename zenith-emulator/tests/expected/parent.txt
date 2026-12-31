@@ -1,0 +1,6 @@
+parent
+exec missing -2
+exec directory -3
+exec not zelf -4
+child 1234 hello from child
+grandchild 4321 done

@@ -77,6 +77,9 @@ jobs:
         run: nix develop --command bash -lc 'ctest --test-dir build/native-debug --output-on-failure'
         working-directory: zenith-compiler
 
+      - name: Test storage and program loading
+        run: nix develop --command bash -lc 'zenith-emulator/tests/fat32_test.sh'
+
   test-hardware:
     name: Test hardware
     runs-on: ubuntu-latest

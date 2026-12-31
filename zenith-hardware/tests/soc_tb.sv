@@ -19,6 +19,8 @@ module soc_tb #(
     logic ps2_clock = 1'b1, ps2_data = 1'b1;
     logic uart_rx = 1'b1;
     logic uart_tx;
+    logic sd_clk, sd_mosi, sd_cs_n;
+    logic sd_miso = 1'b1;           // no card
     bus_pkg::bus_req_t ram_req;
     bus_pkg::bus_rsp_t ram_rsp = '0;
     int failures = 0;

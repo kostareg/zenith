@@ -9,6 +9,7 @@
  * @param ROM_FILE          $readmemh file of 64-bit words for the boot ROM
  * @param RESET_PC          address of the first instruction
  * @param UART_CLKS_PER_BIT clock cycles per serial bit
+ * @param SD_POWER_UP       clock cycles the SD card is given after reset
  */
 module soc
     import bus_pkg::*;
@@ -19,7 +20,8 @@ module soc
     parameter int unsigned ROM_BYTES = 4096,
     parameter              ROM_FILE = "",
     parameter logic [63:0] RESET_PC = 64'd0,
-    parameter int unsigned UART_CLKS_PER_BIT = 125_000_000 / 115_200
+    parameter int unsigned UART_CLKS_PER_BIT = 125_000_000 / 115_200,
+    parameter int unsigned SD_POWER_UP = 125_000
 ) (
     input  logic clock,
     input  logic reset,
@@ -27,11 +29,15 @@ module soc
     input  logic ps2_data,
     input  logic uart_rx,
     output logic uart_tx,
+    output logic sd_clk,
+    output logic sd_mosi,
+    input  logic sd_miso,
+    output logic sd_cs_n,
     output bus_req_t ram_req,
     input  bus_rsp_t ram_rsp
 );
-    localparam int DEVICES = 4;
-    localparam int RAM = 0, ROM = 1, KEYBOARD = 2, UART = 3;
+    localparam int DEVICES = 6;
+    localparam int RAM = 0, ROM = 1, KEYBOARD = 2, UART = 3, DISK = 4, DISK_BUFFER = 5;
 
     bus_req_t bus_req;
     bus_rsp_t bus_rsp;
@@ -48,8 +54,8 @@ module soc
     bus_interconnect #(
         .DEVICES(DEVICES),
         // one entry per device, the first in the list is the highest index
-        .BASE({UART_BASE, KEYBOARD_BASE, ROM_BASE, 64'd0}),
-        .MASK({MMIO_MASK, MMIO_MASK, ~64'(ROM_BYTES - 1), ~64'(RAM_BYTES - 1)})
+        .BASE({DISK_BUFFER_BASE, DISK_BASE, UART_BASE, KEYBOARD_BASE, ROM_BASE, 64'd0}),
+        .MASK({~64'h1FF, MMIO_MASK, MMIO_MASK, MMIO_MASK, ~64'(ROM_BYTES - 1), ~64'(RAM_BYTES - 1)})
     ) bus (
         .clock(clock),
         .reset(reset),
@@ -139,5 +145,18 @@ module soc
         .s_apb_pready(uart_pready),
         .s_apb_prdata(uart_prdata),
         .s_apb_pslverr()
+    );
+
+    sd_card #(.POWER_UP(SD_POWER_UP)) disk (
+        .clock(clock),
+        .reset(reset),
+        .sd_clk(sd_clk),
+        .sd_mosi(sd_mosi),
+        .sd_miso(sd_miso),
+        .sd_cs_n(sd_cs_n),
+        .reg_req(device_req[DISK]),
+        .reg_rsp(device_rsp[DISK]),
+        .buffer_req(device_req[DISK_BUFFER]),
+        .buffer_rsp(device_rsp[DISK_BUFFER])
     );
 endmodule
