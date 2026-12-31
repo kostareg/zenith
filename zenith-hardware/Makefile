@@ -19,7 +19,7 @@ UART      := generated/uart_mmio_pkg.sv generated/uart_mmio.sv design/uart.sv
 SD        := design/bus_pkg.sv design/sd_card.sv
 GENERATED := $(filter generated/%,$(KEYBOARD) $(UART))
 CPU := design/alu_pkg.sv design/bus_pkg.sv design/instructions.sv design/arithmetic_logic_unit.sv \
-	design/register_file.sv design/load_store_unit.sv design/multiplier.sv design/divider.sv design/cpu.sv
+	design/register_file.sv design/load_store_unit.sv design/multiplier.sv design/divider.sv design/tensor_unit.sv design/cpu.sv
 MEM := tests/random_latency_mem.sv
 
 SRCS_arithmetic_logic_unit_tb := design/alu_pkg.sv design/arithmetic_logic_unit.sv
@@ -29,6 +29,7 @@ SRCS_muldiv_tb                := design/multiplier.sv design/divider.sv
 SRCS_load_store_tb            := design/bus_pkg.sv design/load_store_unit.sv $(MEM)
 SRCS_control_flow_tb          := $(CPU) $(MEM)
 SRCS_cpu_tb                   := $(CPU) $(MEM)
+SRCS_tensor_tb                := $(CPU) $(MEM)
 SRCS_soc_tb                   := $(CPU) design/soc_pkg.sv design/bus_interconnect.sv design/bus_to_apb.sv \
 	design/bram.sv $(KEYBOARD) $(UART) design/sd_card.sv design/soc.sv
 
@@ -39,7 +40,7 @@ SRCS_fat32_tb                 := $(SRCS_soc_tb) tests/sd_card_model.sv
 SRCS_shell_tb                 := $(SRCS_fat32_tb)
 SRCS_axi_bridge_tb            := design/bus_pkg.sv design/load_store_unit.sv design/axi_bridge.sv tests/axi_memory_model.sv
 
-TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb uart_tb boot_tb axi_bridge_tb boot_ddr_tb sd_card_tb fat32_tb shell_tb
+TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb tensor_tb soc_tb keyboard_tb uart_tb boot_tb axi_bridge_tb boot_ddr_tb sd_card_tb fat32_tb shell_tb
 
 # the toolchain, and the programs it builds: the boot ROM and the test programs
 ASSEMBLER := $(TOOLCHAIN)/zasm
@@ -116,6 +117,7 @@ $(BUILD)/sd/pattern.img:
 	$(HOSTENV) python3 -c 'import sys; sys.stdout.buffer.write(bytes((s * 7 + i) % 251 for s in range(16) for i in range(512)))' > $@
 
 run-sd_card_tb: $(BUILD)/sd/pattern.img
+run-tensor_tb: $(BUILD)/programs/tensor.zlf
 run-fat32_tb: $(BUILD)/sd/disk.img
 run-shell_tb: $(BUILD)/sd/disk.img $(LOADER)
 

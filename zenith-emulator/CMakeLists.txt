@@ -21,6 +21,13 @@ if(ZENITH_EMULATOR_BUILD_APPS)
   add_subdirectory(apps/zenith-emulator)
 endif()
 
+if(NOT EMSCRIPTEN)
+  include(CTest)
+  if(BUILD_TESTING)
+    add_subdirectory(tests)
+  endif()
+endif()
+
 if(ZENITH_EMULATOR_BUILD_WASM)
   if(NOT EMSCRIPTEN)
     message(FATAL_ERROR "ZENITH_EMULATOR_BUILD_WASM=ON requires the Emscripten toolchain.")

@@ -10,6 +10,32 @@
 
 namespace zenith::emulator {
 
+namespace {
+
+constexpr std::size_t kByteLanes = Emulator::kTensorBytes;
+constexpr std::size_t kWordLanes = Emulator::kTensorBytes / 4;
+
+// lanes are little-endian: int8 lanes are single bytes, int32 lanes are four
+std::int32_t byte_lane(const Emulator::Tensor& tensor, std::size_t lane) noexcept {
+    return std::bit_cast<std::int8_t>(tensor[lane]);
+}
+
+std::int32_t word_lane(const Emulator::Tensor& tensor, std::size_t lane) noexcept {
+    std::uint32_t value = 0;
+    for (std::size_t i = 0; i < 4; ++i) value |= static_cast<std::uint32_t>(tensor[lane * 4 + i]) << (i * 8U);
+    return std::bit_cast<std::int32_t>(value);
+}
+
+void set_word_lane(Emulator::Tensor& tensor, std::size_t lane, std::uint32_t value) noexcept {
+    for (std::size_t i = 0; i < 4; ++i) tensor[lane * 4 + i] = static_cast<std::uint8_t>(value >> (i * 8U));
+}
+
+std::uint8_t saturate_int8(std::int64_t value) noexcept {
+    return static_cast<std::uint8_t>(std::clamp<std::int64_t>(value, -128, 127));
+}
+
+} // namespace
+
 bool Emulator::is_memory_access_in_bounds(
     const std::array<std::uint8_t, kMemorySize>& memory, std::uint64_t address, std::size_t width
 ) noexcept {
@@ -187,6 +213,7 @@ bool Emulator::write_memory(std::uint64_t address, std::size_t width, std::uint6
 void Emulator::reset() {
     pc = rom.empty() ? 0 : kRomBase;
     registers.fill(0);
+    tensor_registers.fill({});
     memory.fill(0);
     framebuffer.fill(0);
     keyboard_fifo.fill(0);
@@ -658,13 +685,156 @@ void Emulator::step(std::uint32_t instruction) {
         next_pc = add_offset(read_register_bits(rs1), decode_imm_15(instruction));
         break;
     }
+    case Operator::TensorLoad:
+    case Operator::TensorStore:
+    case Operator::TensorMatmul:
+    case Operator::TensorMul:
+    case Operator::TensorMac:
+    case Operator::TensorAdd:
+    case Operator::TensorSub:
+    case Operator::TensorMove:
+    case Operator::TensorFill:
+    case Operator::TensorScale:
+    case Operator::TensorMax:
+    case Operator::TensorArgmax:
+    case Operator::TensorSum:
+    case Operator::TensorCast:
+    case Operator::TensorSync:
+        step_tensor(instruction);
+        break;
     default:
-        // todo: tensor and system
+        // todo: system
         break;
     }
 
     pc = next_pc;
     registers[0] = 0;
+}
+
+void Emulator::step_tensor(std::uint32_t instruction) {
+    const auto field1 = decode_field_1(instruction);
+    const auto field2 = decode_field_2(instruction);
+    const auto field3 = decode_field_3(instruction);
+    const auto immediate = decode_imm_15(instruction);
+    const auto opcode = static_cast<Operator>(instruction & 0x7FU);
+
+    // results are built in a copy, since the destination may also be a source
+    const Tensor a = tensor_registers[field2];
+    const Tensor b = tensor_registers[field3];
+    Tensor result = tensor_registers[field1];
+
+    const auto write_tensor = [this, field1, &result] { tensor_registers[field1] = result; };
+    const auto write_scalar = [this, field1](std::int64_t value) {
+        if (field1 != 0) registers[field1] = value;
+    };
+
+    switch (opcode) {
+    case Operator::TensorLoad: {
+        const auto address = add_offset(std::bit_cast<std::uint64_t>(registers[field2]), immediate);
+        for (std::size_t offset = 0; offset < kTensorBytes; offset += 8) {
+            std::uint64_t value = 0;
+            // like a scalar load, a failed one leaves the destination unchanged
+            if (!read_memory(address + offset, 8, value)) return;
+            for (std::size_t i = 0; i < 8; ++i) result[offset + i] = static_cast<std::uint8_t>(value >> (i * 8U));
+        }
+        write_tensor();
+        break;
+    }
+    case Operator::TensorStore: {
+        const auto address = add_offset(std::bit_cast<std::uint64_t>(registers[field2]), immediate);
+        for (std::size_t offset = 0; offset < kTensorBytes; offset += 8) {
+            std::uint64_t value = 0;
+            for (std::size_t i = 0; i < 8; ++i) {
+                value |= static_cast<std::uint64_t>(tensor_registers[field1][offset + i]) << (i * 8U);
+            }
+            if (!write_memory(address + offset, 8, value)) return;
+        }
+        break;
+    }
+    case Operator::TensorMatmul:
+        // 8x4 int32 = 8x16 int8 times 16x4 int8, all row-major
+        for (std::size_t row = 0; row < 8; ++row) {
+            for (std::size_t column = 0; column < 4; ++column) {
+                std::int32_t sum = 0;
+                for (std::size_t k = 0; k < 16; ++k) sum += byte_lane(a, row * 16 + k) * byte_lane(b, k * 4 + column);
+                set_word_lane(result, row * 4 + column, static_cast<std::uint32_t>(sum));
+            }
+        }
+        write_tensor();
+        break;
+    case Operator::TensorMul:
+        for (std::size_t i = 0; i < kByteLanes; ++i) result[i] = saturate_int8(byte_lane(a, i) * byte_lane(b, i));
+        write_tensor();
+        break;
+    case Operator::TensorAdd:
+        for (std::size_t i = 0; i < kByteLanes; ++i) result[i] = saturate_int8(byte_lane(a, i) + byte_lane(b, i));
+        write_tensor();
+        break;
+    case Operator::TensorSub:
+        for (std::size_t i = 0; i < kByteLanes; ++i) result[i] = saturate_int8(byte_lane(a, i) - byte_lane(b, i));
+        write_tensor();
+        break;
+    case Operator::TensorMac:
+        for (std::size_t i = 0; i < kWordLanes; ++i) {
+            std::int32_t dot = 0;
+            for (std::size_t k = 0; k < 4; ++k) dot += byte_lane(a, i * 4 + k) * byte_lane(b, i * 4 + k);
+            // the accumulator wraps
+            const auto accumulator = static_cast<std::uint32_t>(word_lane(result, i));
+            set_word_lane(result, i, accumulator + static_cast<std::uint32_t>(dot));
+        }
+        write_tensor();
+        break;
+    case Operator::TensorMove:
+        result = a;
+        write_tensor();
+        break;
+    case Operator::TensorFill:
+        result.fill(static_cast<std::uint8_t>(immediate));
+        write_tensor();
+        break;
+    case Operator::TensorScale: {
+        const auto shift = static_cast<unsigned>(immediate) & 0x1FU;
+        const auto first = ((static_cast<unsigned>(immediate) >> 5U) & 0x3U) * kWordLanes;
+        const std::int64_t half = shift == 0 ? 0 : std::int64_t{1} << (shift - 1U);
+        for (std::size_t i = 0; i < kWordLanes; ++i) {
+            result[first + i] = saturate_int8((word_lane(a, i) + half) >> shift);
+        }
+        write_tensor();
+        break;
+    }
+    case Operator::TensorMax:
+    case Operator::TensorArgmax: {
+        std::size_t best = 0;
+        for (std::size_t i = 1; i < kWordLanes; ++i) {
+            if (word_lane(a, i) > word_lane(a, best)) best = i;
+        }
+        write_scalar(opcode == Operator::TensorMax ? word_lane(a, best) : static_cast<std::int64_t>(best));
+        break;
+    }
+    case Operator::TensorSum: {
+        std::int64_t sum = 0;
+        for (std::size_t i = 0; i < kWordLanes; ++i) sum += word_lane(a, i);
+        write_scalar(sum);
+        break;
+    }
+    case Operator::TensorCast: {
+        const auto value = static_cast<std::uint32_t>(std::bit_cast<std::uint64_t>(registers[field2]));
+        for (std::size_t i = 0; i < kWordLanes; ++i) set_word_lane(result, i, value);
+        write_tensor();
+        break;
+    }
+    default:
+        // tsync: instructions finish in order, so there is nothing to wait for
+        break;
+    }
+}
+
+const Emulator::Tensor& Emulator::get_tensor_register(std::size_t index) const noexcept {
+    return tensor_registers[index % tensor_registers.size()];
+}
+
+std::uint8_t Emulator::peek(std::uint64_t address) const noexcept {
+    return address < memory.size() ? memory[static_cast<std::size_t>(address)] : 0;
 }
 
 std::string_view Emulator::version() noexcept {

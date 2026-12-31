@@ -32,7 +32,10 @@ language model (such as SmolLM) on it unaided. It is primarily a learning projec
   on an SD card in SPI mode. Unmapped addresses read zero. There are no traps yet; divide by zero leaves `rd` unchanged, as in the emulator.
 - Multiply and divide take several cycles. The emulator's memory is 1 MiB.
 - `board_top` met timing in Vivado before the SD controller was added, and has not been rebuilt since. Nothing has run on a physical board.
-- Not in RTL: tensor and system instructions, VGA, mouse, SD writes.
+- Tensor instructions run in the emulator and in RTL simulation (`design/tensor_unit.sv`). `tld`/`tsd` take 16
+  accesses of 8 bytes, far too slow for a model; a full-width DDR3 path is the next step. Zenith C cannot emit them.
+  `tests/programs/tensor.zasm` and its expected bytes are shared by the RTL and emulator tests.
+- Not in RTL: system instructions, VGA, mouse, SD writes.
 - `zenith-libc` reads FAT32 (`fat32.h`) and runs programs from the card (`exec.h`); test both with
   `zenith-emulator/tests/fat32_test.sh`, and in simulation with `make test`.
 
@@ -50,4 +53,3 @@ language model (such as SmolLM) on it unaided. It is primarily a learning projec
   and routed the board.
 - **RTL SoC (`ak/rtl-soc`, merged):** Verilator tests and batch build; memory bus and block RAM; multi-cycle
   multiply and divide; boot ROM, UART and keyboard; DDR3 execution; PS/2 decoding.
-- **Unmerged:** `ak/ZEN-48/tensor-coprocessor-rtl` holds a first processing element for the tensor accelerator.

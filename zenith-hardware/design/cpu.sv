@@ -18,12 +18,14 @@ module cpu
     input  bus_rsp_t bus_rsp
 );
     typedef enum logic [2:0] {
-        FETCH       = 3'd0,
-        FETCH_WAIT  = 3'd1,
-        DECODE      = 3'd2,
-        EXECUTE     = 3'd3,
-        MEMORY_WAIT = 3'd4,
-        MULDIV_WAIT = 3'd5
+        FETCH         = 3'd0,
+        FETCH_WAIT    = 3'd1,
+        DECODE        = 3'd2,
+        EXECUTE       = 3'd3,
+        MEMORY_WAIT   = 3'd4,
+        MULDIV_WAIT   = 3'd5,
+        TENSOR_WAIT   = 3'd6,
+        TENSOR_MEMORY = 3'd7    // the 16 accesses of tld and tsd
     } state_t;
     state_t state;
 
@@ -43,6 +45,7 @@ module cpu
     assign imm20  = {{44{instruction[31]}}, instruction[31:12]};
 
     logic is_register, is_immediate, is_load, is_store, is_branch, is_mul, is_div;
+    logic is_tensor, is_tensor_load, is_tensor_store, is_reduction;
     alu_op_t decoded_op;
     always_comb begin
         is_register  = 1'b0;
@@ -52,6 +55,10 @@ module cpu
         is_branch    = 1'b0;
         is_mul       = 1'b0;
         is_div       = 1'b0;
+        is_tensor       = 1'b0;
+        is_tensor_load  = 1'b0;
+        is_tensor_store = 1'b0;
+        is_reduction    = 1'b0;
         decoded_op   = ADD;
         case (opcode)
             INSTR_ADD:  begin is_register = 1'b1; decoded_op = ADD;     end
@@ -72,6 +79,12 @@ module cpu
             INSTR_L8, INSTR_L16, INSTR_L32, INSTR_L64: is_load = 1'b1;
             INSTR_S8, INSTR_S16, INSTR_S32, INSTR_S64: is_store = 1'b1;
             INSTR_BEQ, INSTR_BNE, INSTR_BGE, INSTR_BLE, INSTR_BGT, INSTR_BLT: is_branch = 1'b1;
+            INSTR_TLD: is_tensor_load = 1'b1;
+            INSTR_TSD: is_tensor_store = 1'b1;
+            INSTR_TMATMUL, INSTR_TMUL, INSTR_TMAC, INSTR_TADD, INSTR_TSUB,
+            INSTR_TMOV, INSTR_TFILL, INSTR_TSCALE, INSTR_TCAST: is_tensor = 1'b1;
+            INSTR_TMAX, INSTR_TARGMAX, INSTR_TSUM: begin is_tensor = 1'b1; is_reduction = 1'b1; end
+            // tsync has nothing to wait for
             default: ;
         endcase
     end
@@ -131,17 +144,49 @@ module cpu
         .quotient(quotient)
     );
 
-    // instruction fetches and data accesses share the load/store unit
+    // tensor registers and arithmetic; tld and tsd move 16 beats of 8 bytes
     logic lsu_done;
     logic [63:0] lsu_rdata;
+    logic [3:0] beat, next_beat;
+    logic tensor_memory, tensor_done;
+    logic [63:0] tensor_result, tensor_store_data;
+    assign tensor_memory = state == TENSOR_WAIT || state == TENSOR_MEMORY;
+    assign next_beat = state == TENSOR_MEMORY ? beat + 4'd1 : 4'd0;
+    tensor_unit tensor (
+        .clock(clock),
+        .reset(reset),
+        .start((state == EXECUTE && (is_tensor || is_tensor_store))
+            || (state == TENSOR_MEMORY && lsu_done && is_tensor_load && beat == 4'd15)),
+        .opcode(opcode),
+        .field1(field1),
+        .field2(field2),
+        .field3(field3),
+        .immediate(instruction[31:17]),
+        .scalar(op_a),
+        .done(tensor_done),
+        .result(tensor_result),
+        .load_valid(state == TENSOR_MEMORY && lsu_done && is_tensor_load),
+        .load_beat(beat),
+        .load_data(lsu_rdata),
+        .store_beat(next_beat),
+        .store_data(tensor_store_data)
+    );
+
+    // a tsd starts its first access once the register has been read, a tld at once
+    logic tensor_access;
+    assign tensor_access = (state == EXECUTE && is_tensor_load)
+        || (state == TENSOR_WAIT && tensor_done && is_tensor_store)
+        || (state == TENSOR_MEMORY && lsu_done && beat != 4'd15);
+
+    // instruction fetches and data accesses share the load/store unit
     load_store_unit lsu (
         .clock(clock),
         .reset(reset),
-        .start(state == FETCH || (state == EXECUTE && (is_load || is_store))),
-        .write(state == EXECUTE && is_store),
-        .addr(state == FETCH ? pc : alu_out),
+        .start(state == FETCH || (state == EXECUTE && (is_load || is_store)) || tensor_access),
+        .write((state == EXECUTE && is_store) || (tensor_memory && is_tensor_store)),
+        .addr(state == FETCH ? pc : alu_out + (tensor_memory ? {57'd0, next_beat, 3'd0} : 64'd0)),
         .width(state == FETCH ? 2'b10 : access_width),
-        .wdata(op_b),
+        .wdata(tensor_memory ? tensor_store_data : op_b),
         .done(lsu_done),
         .rdata(lsu_rdata),
         .bus_req(bus_req),
@@ -192,6 +237,11 @@ module cpu
                     rf_w <= 1'b1;
                 end else if (is_load || is_store) begin
                     state <= MEMORY_WAIT;
+                end else if (is_tensor_load) begin
+                    beat <= 4'd0;
+                    state <= TENSOR_MEMORY;
+                end else if (is_tensor || is_tensor_store) begin
+                    state <= TENSOR_WAIT;
                 end else if (opcode == INSTR_JAL || opcode == INSTR_JALR) begin
                     data_w <= pc;
                     rf_w <= 1'b1;
@@ -212,6 +262,23 @@ module cpu
                 data_w <= is_mul ? product : quotient;
                 rf_w <= !(is_div && div_by_zero);     // rd keeps its value, until there are traps
                 state <= FETCH;
+            end
+
+            TENSOR_WAIT: if (tensor_done) begin
+                if (is_tensor_store) begin
+                    beat <= 4'd0;
+                    state <= TENSOR_MEMORY;
+                end else begin
+                    data_w <= tensor_result;
+                    rf_w <= is_reduction;
+                    state <= FETCH;
+                end
+            end
+
+            TENSOR_MEMORY: if (lsu_done) begin
+                beat <= beat + 4'd1;
+                if (beat == 4'd15)
+                    state <= is_tensor_load ? TENSOR_WAIT : FETCH;
             end
 
             default: state <= FETCH;

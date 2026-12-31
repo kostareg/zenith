@@ -32,6 +32,22 @@ package zenith_instructions;
         INSTR_SLL  = 7'h1D,
         INSTR_SRL  = 7'h1E,
         INSTR_SLA  = 7'h1F,
-        INSTR_SRA  = 7'h20
+        INSTR_SRA  = 7'h20,
+
+        INSTR_TLD     = 7'h12,
+        INSTR_TSD     = 7'h13,
+        INSTR_TMATMUL = 7'h21,
+        INSTR_TMUL    = 7'h22,
+        INSTR_TMAC    = 7'h23,
+        INSTR_TADD    = 7'h24,
+        INSTR_TSUB    = 7'h25,
+        INSTR_TMOV    = 7'h26,
+        INSTR_TFILL   = 7'h27,
+        INSTR_TSCALE  = 7'h28,
+        INSTR_TMAX    = 7'h29,
+        INSTR_TARGMAX = 7'h2A,
+        INSTR_TSUM    = 7'h2B,
+        INSTR_TCAST   = 7'h2C,
+        INSTR_TSYNC   = 7'h2D
     } instruction_t;
 endpackage

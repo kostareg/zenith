@@ -20,6 +20,15 @@ enum class InstructionFormat {
     Immediate,
     Jump,
     JumpPseudo,
+    // tensor formats: q is a tensor register, z a scalar one
+    TensorMemory,  // q, z, imm
+    TensorBinary,  // q, q, q
+    TensorMove,    // q, q
+    TensorFill,    // q, imm
+    TensorScale,   // q, q, imm
+    TensorReduce,  // z, q
+    TensorCast,    // q, z
+    TensorSync,    // no operands
 };
 
 struct InstructionInfo {
@@ -28,7 +37,7 @@ struct InstructionInfo {
     InstructionFormat format;
 };
 
-constexpr std::array<InstructionInfo, 31> kInstructions{{
+constexpr std::array<InstructionInfo, 46> kInstructions{{
     {"add", 0x00, InstructionFormat::Register},   {"sub", 0x01, InstructionFormat::Register},
     {"mul", 0x02, InstructionFormat::Register},   {"div", 0x03, InstructionFormat::Register},
     {"addi", 0x04, InstructionFormat::Immediate}, {"muli", 0x05, InstructionFormat::Immediate},
@@ -45,6 +54,14 @@ constexpr std::array<InstructionInfo, 31> kInstructions{{
     {"not", 0x1C, InstructionFormat::Unary},      {"sll", 0x1D, InstructionFormat::Register},
     {"srl", 0x1E, InstructionFormat::Register},   {"sla", 0x1F, InstructionFormat::Register},
     {"sra", 0x20, InstructionFormat::Register},
+    {"tld", 0x12, InstructionFormat::TensorMemory},     {"tsd", 0x13, InstructionFormat::TensorMemory},
+    {"tmatmul", 0x21, InstructionFormat::TensorBinary}, {"tmul", 0x22, InstructionFormat::TensorBinary},
+    {"tmac", 0x23, InstructionFormat::TensorBinary},    {"tadd", 0x24, InstructionFormat::TensorBinary},
+    {"tsub", 0x25, InstructionFormat::TensorBinary},    {"tmov", 0x26, InstructionFormat::TensorMove},
+    {"tfill", 0x27, InstructionFormat::TensorFill},     {"tscale", 0x28, InstructionFormat::TensorScale},
+    {"tmax", 0x29, InstructionFormat::TensorReduce},    {"targmax", 0x2A, InstructionFormat::TensorReduce},
+    {"tsum", 0x2B, InstructionFormat::TensorReduce},    {"tcast", 0x2C, InstructionFormat::TensorCast},
+    {"tsync", 0x2D, InstructionFormat::TensorSync},
 }};
 
 constexpr InstructionInfo kJumpPseudo{
@@ -134,6 +151,18 @@ using Labels = std::unordered_map<std::string, Label>;
     if (const auto abi_register = parse_abi_register(operand.ident)) return *abi_register;
 
     throw std::runtime_error("unknown register '" + operand.ident + "' in instruction '" + std::string(mnemonic) + "'");
+}
+
+[[nodiscard]] std::uint32_t tensor_operand(const Operand& operand, std::string_view mnemonic) {
+    const std::string_view name = operand.ident;
+    if (operand.kind == OperandKind::Identifier && name.size() >= 2 && name.size() <= 3 && name[0] == 'q' &&
+        is_digits(name.substr(1))) {
+        std::uint32_t value = 0;
+        for (const char ch : name.substr(1)) value = (value * 10U) + static_cast<std::uint32_t>(ch - '0');
+        if (value <= 31U) return value;
+    }
+
+    throw std::runtime_error("expected tensor register q0-q31 in instruction '" + std::string(mnemonic) + "'");
 }
 
 [[nodiscard]] bool fits_signed_bits(std::int32_t value, std::uint32_t bits) {
@@ -300,6 +329,14 @@ void collect_data_labels(const Section* section, Labels& labels) {
     return labels;
 }
 
+void expect_operands(const Instruction& instruction, std::size_t count) {
+    if (instruction.operands.size() == count) return;
+
+    throw std::runtime_error(
+        "instruction '" + instruction.mnemonic + "' expects " + std::to_string(count) + " operands"
+    );
+}
+
 [[nodiscard]] std::uint32_t compile_instruction(const Instruction& instruction, const Labels& labels, std::int32_t pc) {
     const InstructionInfo* info = find_instruction(instruction.mnemonic);
     if (info == nullptr) throw std::runtime_error("unknown instruction '" + instruction.mnemonic + "'");
@@ -362,6 +399,73 @@ void collect_data_labels(const Section* section, Labels& labels) {
         }
 
         return encode_jump(info->opcode, 0U, resolve_immediate(instruction.operands[0], labels, pc, "j", true));
+    }
+    case InstructionFormat::TensorMemory: {
+        expect_operands(instruction, 3);
+        return encode_immediate(
+            info->opcode,
+            tensor_operand(instruction.operands[0], instruction.mnemonic),
+            register_operand(instruction.operands[1], instruction.mnemonic),
+            resolve_immediate(instruction.operands[2], labels, pc, instruction.mnemonic, false)
+        );
+    }
+    case InstructionFormat::TensorBinary: {
+        expect_operands(instruction, 3);
+        return encode_register(
+            info->opcode,
+            tensor_operand(instruction.operands[0], instruction.mnemonic),
+            tensor_operand(instruction.operands[1], instruction.mnemonic),
+            tensor_operand(instruction.operands[2], instruction.mnemonic)
+        );
+    }
+    case InstructionFormat::TensorMove: {
+        expect_operands(instruction, 2);
+        return encode_register(
+            info->opcode,
+            tensor_operand(instruction.operands[0], instruction.mnemonic),
+            tensor_operand(instruction.operands[1], instruction.mnemonic),
+            0U
+        );
+    }
+    case InstructionFormat::TensorFill: {
+        expect_operands(instruction, 2);
+        return encode_immediate(
+            info->opcode,
+            tensor_operand(instruction.operands[0], instruction.mnemonic),
+            0U,
+            resolve_immediate(instruction.operands[1], labels, pc, instruction.mnemonic, false)
+        );
+    }
+    case InstructionFormat::TensorScale: {
+        expect_operands(instruction, 3);
+        return encode_immediate(
+            info->opcode,
+            tensor_operand(instruction.operands[0], instruction.mnemonic),
+            tensor_operand(instruction.operands[1], instruction.mnemonic),
+            resolve_immediate(instruction.operands[2], labels, pc, instruction.mnemonic, false)
+        );
+    }
+    case InstructionFormat::TensorReduce: {
+        expect_operands(instruction, 2);
+        return encode_register(
+            info->opcode,
+            register_operand(instruction.operands[0], instruction.mnemonic),
+            tensor_operand(instruction.operands[1], instruction.mnemonic),
+            0U
+        );
+    }
+    case InstructionFormat::TensorCast: {
+        expect_operands(instruction, 2);
+        return encode_register(
+            info->opcode,
+            tensor_operand(instruction.operands[0], instruction.mnemonic),
+            register_operand(instruction.operands[1], instruction.mnemonic),
+            0U
+        );
+    }
+    case InstructionFormat::TensorSync: {
+        expect_operands(instruction, 0);
+        return encode_register(info->opcode, 0U, 0U, 0U);
     }
     }
 

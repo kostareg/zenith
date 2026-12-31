@@ -48,6 +48,51 @@ start: add r1, r2, r3
     EXPECT_EQ(test::imm20(code[3]), -12);
 }
 
+TEST(Compiler, EncodesTensorInstructions) {
+    const Ast ast = test::parse_source(R"(.main
+  tld q1, a0, 128
+  tsd q31, sp, -128
+  tmac q2, q3, q4
+  tmov q5, q6
+  tfill q7, -1
+  tscale q8, q9, 101
+  targmax a1, q10
+  tcast q11, t0
+  tsync
+)");
+
+    const std::vector<std::uint32_t> code = Compiler(ast).compile();
+    ASSERT_EQ(code.size(), 9);
+
+    const auto expect = [&code](std::size_t i, std::uint32_t opcode, std::uint32_t f1, std::uint32_t f2) {
+        EXPECT_EQ(code[i] & 0x7F, opcode) << i;
+        EXPECT_EQ(test::field1(code[i]), f1) << i;
+        EXPECT_EQ(test::field2(code[i]), f2) << i;
+    };
+    expect(0, 0x12, 1, 3);
+    EXPECT_EQ(test::imm15(code[0]), 128);
+    expect(1, 0x13, 31, 2);
+    EXPECT_EQ(test::imm15(code[1]), -128);
+    expect(2, 0x23, 2, 3);
+    EXPECT_EQ(test::field3(code[2]), 4);
+    expect(3, 0x26, 5, 6);
+    expect(4, 0x27, 7, 0);
+    EXPECT_EQ(test::imm15(code[4]), -1);
+    expect(5, 0x28, 8, 9);
+    EXPECT_EQ(test::imm15(code[5]), 101);
+    expect(6, 0x2A, 4, 10);
+    expect(7, 0x2C, 11, 11);
+    EXPECT_EQ(code[8], 0x2DU);
+}
+
+TEST(Compiler, RejectsWrongTensorOperands) {
+    for (const char* line : {"tadd q1, q2, t0", "tmov q32, q0", "tsum q1, q2", "tld q1, q2, 0", "add q1, r2, r3",
+                             "tsync q0"}) {
+        const Ast ast = test::parse_source(std::string(".main\n  ") + line + "\n");
+        EXPECT_THROW(static_cast<void>(Compiler(ast).compile()), std::runtime_error) << line;
+    }
+}
+
 TEST(Compiler, EmitsDataDirectives) {
     const Ast ast = test::parse_source(R"(.data
 bytes: .byte 1, 2, 3

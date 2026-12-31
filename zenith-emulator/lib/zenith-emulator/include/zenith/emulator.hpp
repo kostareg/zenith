@@ -50,7 +50,25 @@ class Emulator {
         ShiftRightLogical = 0x1E,
         ShiftLeftArithmetic = 0x1F,
         ShiftRightArithmetic = 0x20,
+        TensorLoad = 0x12,
+        TensorStore = 0x13,
+        TensorMatmul = 0x21,
+        TensorMul = 0x22,
+        TensorMac = 0x23,
+        TensorAdd = 0x24,
+        TensorSub = 0x25,
+        TensorMove = 0x26,
+        TensorFill = 0x27,
+        TensorScale = 0x28,
+        TensorMax = 0x29,
+        TensorArgmax = 0x2A,
+        TensorSum = 0x2B,
+        TensorCast = 0x2C,
+        TensorSync = 0x2D,
     };
+
+    static constexpr std::size_t kTensorBytes = 128;
+    using Tensor = std::array<std::uint8_t, kTensorBytes>;
 
     void reset();
     [[nodiscard]] bool load_data(const std::vector<std::uint8_t>& data) noexcept;
@@ -77,6 +95,9 @@ class Emulator {
 
     [[nodiscard]] static std::string_view version() noexcept;
     [[nodiscard]] std::array<int64_t, 32> get_registers();
+    [[nodiscard]] const Tensor& get_tensor_register(std::size_t index) const noexcept;
+    // a byte of RAM, or zero past its end
+    [[nodiscard]] std::uint8_t peek(std::uint64_t address) const noexcept;
     [[nodiscard]] const std::array<std::uint8_t, kFramebufferSize>& get_framebuffer() const noexcept;
 
     [[nodiscard]] static constexpr std::uint32_t decode_field_1(std::uint32_t instruction) noexcept {
@@ -159,12 +180,14 @@ class Emulator {
     [[nodiscard]] bool read_device_register(std::uint64_t address, std::size_t width, std::uint64_t& value) noexcept;
     [[nodiscard]] bool write_device_register(std::uint64_t address, std::size_t width, std::uint64_t value);
     void read_sector() noexcept;
+    void step_tensor(std::uint32_t instruction);
     [[nodiscard]] bool read_rom(std::uint64_t address, std::size_t width, std::uint64_t& value) const noexcept;
 
     std::uint64_t pc = 0;
     // empty, or kRomSize bytes
     std::vector<std::uint8_t> rom;
     std::array<int64_t, 32> registers{};
+    std::array<Tensor, 32> tensor_registers{};
     std::array<std::uint8_t, kMemorySize> memory{};
     std::array<std::uint8_t, kFramebufferSize> framebuffer{};
     std::array<std::uint32_t, kKeyboardFifoDepth> keyboard_fifo{};

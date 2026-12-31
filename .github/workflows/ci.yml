@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build-native-emulator:
-    name: Build native emulator
+    name: Build and test native emulator
     runs-on: ubuntu-latest
 
     steps:
@@ -31,6 +31,10 @@ jobs:
 
       - name: Build
         run: nix develop --command bash -lc 'cmake --preset native-debug && cmake --build --preset native-debug'
+        working-directory: zenith-emulator
+
+      - name: Test
+        run: nix develop --command bash -lc 'ctest --test-dir build/native-debug --output-on-failure'
         working-directory: zenith-emulator
 
   build-native-assembler:

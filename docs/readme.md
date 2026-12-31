@@ -41,7 +41,7 @@ This table is an estimation of the features remaining until the first "release-r
 | Arithmetic Instruction Set | ✅       | ✅               | ✅                 | ✅                | ❌            | N/A | N/A   |
 | Memory Instruction Set     | ✅       | ✅               | ✅                 | ✅                | ❌            | N/A | N/A   |
 | Control Instruction Set    | ✅       | ✅               | ✅                 | ✅                | ❌            | N/A | N/A   |
-| Tensor Instruction Set     | ✅       | ❌               | ❌                 | ❌                | ❌            | N/A | N/A   |
+| Tensor Instruction Set     | ✅       | ✅               | ✅                 | ✅                | ❌            | N/A | N/A   |
 | System Instruction Set     | ✅       | ❌               | ❌                 | ❌                | ❌            | N/A | N/A   |
 | Executable Format          | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
 | Filesystem Format          | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
