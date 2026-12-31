@@ -27211,17 +27211,6 @@
 	)
 	(wire
 		(pts
-			(xy 144.78 144.78)
-			(xy 147.32 144.78)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c3466ea5-89ae-4a43-8a86-afd2bc937861")
-	)
-	(wire
-		(pts
 			(xy 160.02 134.62)
 			(xy 160.02 137.16)
 		)
@@ -27523,6 +27512,41 @@
 			(xy 238.76 105.41)
 		)
 		(uuid "55441e05-e2c6-435c-aedd-3a2c05082c08")
+	)
+	(wire
+		(pts
+			(xy 144.78 144.78)
+			(xy 144.78 154.94)
+		)
+		(uuid "b8a7139a-816a-4dea-97ee-8bf03e2cf505")
+	)
+	(wire
+		(pts
+			(xy 144.78 154.94)
+			(xy 157.48 154.94)
+		)
+		(uuid "76b29f52-e149-4d66-93f7-342cdcc2199f")
+	)
+	(wire
+		(pts
+			(xy 157.48 144.78)
+			(xy 157.48 154.94)
+		)
+		(uuid "10873d40-65a9-49f0-a99b-25621557b5d4")
+	)
+	(wire
+		(pts
+			(xy 170.18 144.78)
+			(xy 170.18 154.94)
+		)
+		(uuid "8329703d-dbec-4227-9654-2ce73d4e4596")
+	)
+	(wire
+		(pts
+			(xy 170.18 154.94)
+			(xy 167.64 154.94)
+		)
+		(uuid "eef5313f-984c-4932-8426-366035fa8a78")
 	)
 	(label "D-in"
 		(at 259.08 107.95 0)
@@ -33325,7 +33349,7 @@
 	(symbol
 		(lib_name "CC1206KKX7R6BB226_1")
 		(lib_id "easyeda2kicad:CC1206KKX7R6BB226")
-		(at 152.4 144.78 0)
+		(at 162.56 154.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -33333,7 +33357,7 @@
 		(dnp no)
 		(uuid "fe67c2b1-2cd6-4a14-871e-f2444178f345")
 		(property "Reference" "C7"
-			(at 152.4 141.478 0)
+			(at 162.56 151.638 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33343,7 +33367,7 @@
 			)
 		)
 		(property "Value" "CC1206KKX7R6BB226"
-			(at 152.4 140.97 0)
+			(at 162.56 151.13 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33354,7 +33378,7 @@
 			)
 		)
 		(property "Footprint" "easyeda2kicad:C1206"
-			(at 152.4 152.4 0)
+			(at 162.56 162.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33365,7 +33389,7 @@
 			)
 		)
 		(property "Datasheet" "https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_YAGEO-CC1206KKX7R6BB226_C110045.html"
-			(at 152.4 154.94 0)
+			(at 162.56 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33376,7 +33400,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 152.4 144.78 0)
+			(at 162.56 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33387,7 +33411,7 @@
 			)
 		)
 		(property "Manufacturer" "YAGEO(国巨)"
-			(at 152.4 157.48 0)
+			(at 162.56 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33398,7 +33422,7 @@
 			)
 		)
 		(property "MPN" "CC1206KKX7R6BB226"
-			(at 152.4 160.02 0)
+			(at 162.56 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33409,7 +33433,7 @@
 			)
 		)
 		(property "LCSC Part" "C110045"
-			(at 152.4 162.56 0)
+			(at 162.56 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

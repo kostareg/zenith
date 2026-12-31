@@ -41,9 +41,9 @@ language model (such as SmolLM) on it unaided. It is primarily a learning projec
 
 ## PCB state
 
-- Placed and routed on 8 layers (128 x 114 mm). DRC: no unconnected items; four hole-clearance errors in the
-  USB1 footprint. DDR3 is length matched. Read `zenith-pcba/docs/routing.md` and `schematic-review.md` before
-  ordering: no signal or power simulation was done, and it was routed by script.
+- Placed and routed on 8 layers (128 x 114 mm). DRC: no unconnected items, clearance or hole errors; other
+  warnings remain. DDR3 is length matched. Read `zenith-pcba/docs/routing.md` and `schematic-review.md` before
+  ordering: no signal or power simulation was done (power drops are script estimates), and it was routed by script.
 - Pin assignments are in `zenith-pcba/docs/mig/` and `zenith-hardware/constraints/board.xdc`; keep them in step.
 - Do not hand-edit KiCad files as text.
 
