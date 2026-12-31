@@ -13,6 +13,11 @@ bun i
 bun run dev
 ```
 
+## Booting a card image
+
+"Boot SD card" takes a FAT32 image (see `tools/make_card.sh`), assembles the boot ROM and runs it, which loads the
+kernel from the image. Click the framebuffer to type. Compiling a program from the editor leaves this mode.
+
 ## Adding components
 
 To add components, run the following command:

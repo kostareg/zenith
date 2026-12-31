@@ -1,7 +1,7 @@
 import CodeMirror from "@uiw/react-codemirror";
 import { HighlightStyle, StreamLanguage, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
-import { Hammer, Maximize2, Minimize2, Pause, RotateCcw, SkipForward, StepForward } from "lucide-react";
+import { HardDrive, Hammer, Maximize2, Minimize2, Pause, RotateCcw, SkipForward, StepForward } from "lucide-react";
 import { EditorView, Decoration, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -15,9 +15,14 @@ import { useZenithEmulator } from "@/components/wasm/zenith-emulator-provider";
 
 // todo: find a better way to import the kernel, allow users to run userspace programs
 import zenithKernel from "@/../public/zenith-kernel/main.c?raw"
+import bootLoader from "@/../public/zenith-boot/loader.zasm?raw"
 
 const REGISTER_COUNT = 32;
 const RUN_FRAME_BUDGET_MS = 8;
+// instructions between looks at the clock while running from the boot ROM
+const BOOT_STEPS_PER_BATCH = 50_000;
+const ZELF_HEADER_SIZE = 40;
+const UART_OUTPUT_LIMIT = 4000;
 const FRAMEBUFFER_PREVIEW_WIDTH = 320;
 const FRAMEBUFFER_PREVIEW_HEIGHT = 180;
 const FRAMEBUFFER_WIDTH = 1920;
@@ -547,6 +552,18 @@ function parseProgram(source: string): ParseResult {
     return { instructions, errors };
 }
 
+// a Zelf file with no name or data, holding the boot ROM's code
+function romImage(instructions: Array<ParsedInstruction>) {
+    const bytes = new Uint8Array(ZELF_HEADER_SIZE + instructions.length * 4);
+    const view = new DataView(bytes.buffer);
+    bytes.set([0x5a, 0x45, 0x4c, 0x46]); // "ZELF"
+    view.setBigUint64(24, BigInt(instructions.length * 4), true);
+    instructions.forEach((instruction, index) => {
+        view.setUint32(ZELF_HEADER_SIZE + index * 4, instruction.value, true);
+    });
+    return bytes;
+}
+
 function formatHex(value: bigint) {
     return `0x${BigInt.asUintN(64, value).toString(16).toUpperCase().padStart(16, "0")}`;
 }
@@ -644,7 +661,12 @@ function fetchSystemInclude(includePath: string) {
     return request;
 }
 
-async function preprocessZenithCSystemIncludes(source: string) {
+// headers may include others; the depth limit stops a header that includes itself
+async function preprocessZenithCSystemIncludes(source: string, depth = 0): Promise<string> {
+    if (depth > 16) {
+        throw new Error("#include nesting is too deep");
+    }
+
     const includePattern = /^([ \t]*)#[ \t]*include[ \t]*<([^>\r\n]+)>[ \t]*(?:(?:\/\/.*)|(?:\/\*.*\*\/)[ \t]*)?$/gm;
     let output = "";
     let lastIndex = 0;
@@ -653,7 +675,7 @@ async function preprocessZenithCSystemIncludes(source: string) {
     while (match) {
         const indentation = match[1] ?? "";
         const includePath = (match[2] ?? "").trim();
-        const includedSource = await fetchSystemInclude(includePath);
+        const includedSource = await preprocessZenithCSystemIncludes(await fetchSystemInclude(includePath), depth + 1);
 
         output += source.slice(lastIndex, match.index);
         output += `${indentation}/* begin #include <${includePath}> */\n`;
@@ -875,6 +897,10 @@ export function App() {
     const [registers, setRegisters] = useState<Array<bigint>>(createZeroRegisters);
     const [instructionIndex, setInstructionIndex] = useState(0);
     const [isRunning, setIsRunning] = useState(false);
+    // running from the boot ROM and a disk image, instead of the machine code in the editor
+    const [isBooted, setIsBooted] = useState(false);
+    const [uartOutput, setUartOutput] = useState("");
+    const diskInputRef = useRef<HTMLInputElement | null>(null);
     const [lastMessage, setLastMessage] = useState("");
     const framebufferCanvasRef = useRef<HTMLCanvasElement | null>(null);
     const fullscreenFramebufferCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -893,8 +919,8 @@ export function App() {
     const canRun = canStep || isRunning;
     const activeTabMeta = EDITOR_TAB_META[activeTab];
     const activeTabCanUseLoadedProgram = activeTab === "machine-code" || assemblyIsLoaded;
-    const canUseStepControl = activeTabCanUseLoadedProgram && canStep && !isRunning;
-    const canUseRunControl = isRunning || (activeTabCanUseLoadedProgram && canRun);
+    const canUseStepControl = !isBooted && activeTabCanUseLoadedProgram && canStep && !isRunning;
+    const canUseRunControl = isRunning || isBooted || (activeTabCanUseLoadedProgram && canRun);
 
     const baseEditorExtensions = useMemo(
         () => [
@@ -1114,7 +1140,7 @@ export function App() {
     }, [peripheralsFullscreen]);
 
     useEffect(() => {
-        if (!isRunning || !emulator || parseResult.errors.length > 0) {
+        if (!isRunning || isBooted || !emulator || parseResult.errors.length > 0) {
             return;
         }
 
@@ -1164,9 +1190,82 @@ export function App() {
         frame = window.requestAnimationFrame(executeFrame);
 
         return () => window.cancelAnimationFrame(frame);
-    }, [emulator, instructionIndex, isRunning, parseResult, registers]);
+    }, [emulator, instructionIndex, isBooted, isRunning, parseResult, registers]);
+
+    useEffect(() => {
+        if (!isRunning || !isBooted || !emulator) return;
+
+        let frame = 0;
+
+        const executeFrame = () => {
+            const frameDeadline = performance.now() + RUN_FRAME_BUDGET_MS;
+            let executed = 0;
+            let running = true;
+
+            while (running && (executed === 0 || performance.now() < frameDeadline)) {
+                running = emulator.run(BOOT_STEPS_PER_BATCH);
+                executed += BOOT_STEPS_PER_BATCH;
+            }
+
+            const output = String(emulator.takeUartOutput());
+            if (output) setUartOutput((previous) => (previous + output).slice(-UART_OUTPUT_LIMIT));
+            setRegisters(emulator.getRegisters());
+            setFramebufferRevision((revision) => revision + 1);
+            setInstructionsPerFrame((history) => appendInstructionFrameSample(history, executed));
+
+            if (!running) {
+                setIsRunning(false);
+                setLastMessage("The processor stopped. Reset to boot again.");
+                return;
+            }
+            frame = window.requestAnimationFrame(executeFrame);
+        };
+
+        frame = window.requestAnimationFrame(executeFrame);
+
+        return () => window.cancelAnimationFrame(frame);
+    }, [emulator, isBooted, isRunning]);
+
+    async function bootDiskImage(file: File) {
+        if (!emulator || !assembler) {
+            setLastMessage("Emulator and assembler are still loading.");
+            return;
+        }
+
+        try {
+            const image = new Uint8Array(await file.arrayBuffer());
+            const loader = parseProgram(assembleProgram(assembler, bootLoader).machineCode);
+            if (!emulator.loadRom(romImage(loader.instructions))) {
+                throw new Error("the boot ROM does not fit");
+            }
+            emulator.attachDisk(image);
+            setIsBooted(true);
+            restartBoot();
+            setLastMessage(`Booting from ${file.name}. Click the framebuffer to type.`);
+        } catch (error) {
+            setLastMessage(`Boot failed: ${unknownErrorMessage(error)}`);
+        }
+    }
+
+    function restartBoot() {
+        emulator?.reset();
+        setRegisters(emulator?.getRegisters() ?? createZeroRegisters());
+        setFramebufferRevision((revision) => revision + 1);
+        setInstructionsPerFrame([]);
+        setUartOutput("");
+        setKeyboardInput("");
+        setKeyboardAcceptedCount(0);
+        setKeyboardDroppedCount(0);
+        setIsRunning(true);
+    }
 
     function resetProgram() {
+        if (isBooted) {
+            restartBoot();
+            setLastMessage("Reset the processor.");
+            return;
+        }
+
         setIsRunning(false);
         emulator?.reset();
         if (emulator && loadedData.length > 0 && !emulator.loadData(loadedData)) {
@@ -1216,6 +1315,12 @@ export function App() {
             return;
         }
 
+        if (isBooted) {
+            setIsRunning(true);
+            setLastMessage("Running continuously.");
+            return;
+        }
+
         if (!activeTabCanUseLoadedProgram) {
             setLastMessage("Compile and load the assembly before running it.");
             return;
@@ -1234,6 +1339,8 @@ export function App() {
         const compiled = program.machineCode;
         const compiledParseResult = parseProgram(compiled);
         setIsRunning(false);
+        setIsBooted(false);
+        emulator?.unloadRom();
         emulator?.reset();
         if (emulator && program.data.length > 0 && !emulator.loadData(program.data)) {
             throw new Error("program data is too large to load without overlapping the stack");
@@ -1428,9 +1535,30 @@ export function App() {
                                         Compile & Load
                                     </Button>
                                 ) : null}
+                                <input
+                                    accept=".img"
+                                    className="hidden"
+                                    onChange={(event) => {
+                                        const file = event.target.files?.[0];
+                                        // so that choosing the same file again boots it again
+                                        event.target.value = "";
+                                        if (file) void bootDiskImage(file);
+                                    }}
+                                    ref={diskInputRef}
+                                    type="file"
+                                />
+                                <Button
+                                    disabled={!emulator || !assembler}
+                                    onClick={() => diskInputRef.current?.click()}
+                                    title="Boot from a FAT32 card image"
+                                    variant="outline"
+                                >
+                                    <HardDrive />
+                                    Boot SD card
+                                </Button>
                                 <Button
                                     aria-label="Reset program"
-                                    disabled={!emulator || !activeTabCanUseLoadedProgram}
+                                    disabled={!emulator || (!isBooted && !activeTabCanUseLoadedProgram)}
                                     onClick={resetProgram}
                                     size="icon"
                                     title="Reset program"
@@ -1497,6 +1625,11 @@ export function App() {
                                         <p key={parseError}>{parseError}</p>
                                     ))}
                                 </div>
+                            ) : isBooted ? (
+                                <>
+                                    <p>{lastMessage}</p>
+                                    <pre className="whitespace-pre-wrap">{uartOutput}</pre>
+                                </>
                             ) : (
                                 <>
                                     <p>{lastMessage}</p>
