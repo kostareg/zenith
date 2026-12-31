@@ -3,3 +3,4 @@
 build/
 vivado*
 .Xil
+*.img

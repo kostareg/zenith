@@ -1,6 +1,7 @@
 // A read-only FAT32 reader, see "Filesystem" in docs/v0.1.0.md.
 //
-// Call fat_mount() once, then fat_load() to read a whole file into memory. This header includes <disk.h>; Zenith C has
+// Call fat_mount() once, then fat_load() to read a whole file into memory, or fat_open_dir() and fat_next_entry()
+// to list a directory. This header includes <disk.h>; Zenith C has
 // no include guards, so do not include that one again.
 
 #include <disk.h>
@@ -12,6 +13,7 @@
 #define FAT_TOO_LARGE -7
 #define FAT_IO_ERROR -10
 #define FAT_NOT_FAT32 -11
+#define FAT_NOT_A_DIRECTORY -12
 
 #define __ZENITH_FAT_END 0x0ffffff8
 
@@ -65,6 +67,8 @@ int fat_mount(void) {
     if (total <= data_start) return FAT_NOT_FAT32;
 
     __zenith_fat_cluster_sectors = cluster_sectors;
+    // fewer clusters than this make a FAT16 volume
+    if ((total - data_start) / cluster_sectors < 65525) return FAT_NOT_FAT32;
     __zenith_fat_cluster_count = (total - data_start) / cluster_sectors;
     __zenith_fat_data_start = data_start;
     __zenith_fat_root = __zenith_fat_u32(boot, 44);
@@ -232,4 +236,88 @@ long fat_load(char* path, uint8_t* destination, long capacity) {
         if (done < size) cluster = __zenith_fat_next(cluster);
     }
     return size;
+}
+
+// the position in the directory being listed
+uint32_t __zenith_fat_list_cluster;
+uint32_t __zenith_fat_list_sector;
+int __zenith_fat_list_offset;
+uint32_t __zenith_fat_list_visited;
+
+// starts listing the directory at path, "" or "/" being the root; returns FAT_OK or a negative error
+int fat_open_dir(char* path) {
+    uint32_t cluster = __zenith_fat_root;
+    if (path[0] != 0 && !(path[0] == '/' && path[1] == 0)) {
+        int error = __zenith_fat_lookup(path);
+        if (error != FAT_OK) return error;
+        if ((__zenith_fat_attributes & 0x10) == 0) return FAT_NOT_A_DIRECTORY;
+        // ".." of a directory in the root holds cluster zero
+        if (__zenith_fat_cluster != 0) cluster = __zenith_fat_cluster;
+    }
+
+    __zenith_fat_list_cluster = cluster;
+    __zenith_fat_list_sector = 0;
+    __zenith_fat_list_offset = 0;
+    __zenith_fat_list_visited = 0;
+    return FAT_OK;
+}
+
+// writes a directory entry's 11 name bytes as "NAME.EXT"
+void __zenith_fat_long_form(uint8_t* entry, char* name) {
+    int length = 0;
+    for (int i = 0; i < 8 && entry[i] != ' '; ++i) {
+        name[length] = entry[i];
+        ++length;
+    }
+    // a name starting with 0xe5 is stored with 0x05 instead
+    if (entry[0] == 0x05) name[0] = 0xe5;
+    if (entry[8] != ' ') {
+        name[length] = '.';
+        ++length;
+        for (int i = 8; i < 11 && entry[i] != ' '; ++i) {
+            name[length] = entry[i];
+            ++length;
+        }
+    }
+    name[length] = 0;
+}
+
+// reads the next entry of the directory: 1 if there is one, 0 at the end, or a negative error. name must hold
+// 13 bytes. "." and ".." are left out.
+int fat_next_entry(char* name, long* size, int* is_directory) {
+    while (__zenith_fat_list_cluster != 0) {
+        if (!__zenith_fat_is_cluster(__zenith_fat_list_cluster)) return FAT_IO_ERROR;
+
+        // read again each time, so that other calls may use the buffer in between
+        uint32_t sector = __zenith_fat_first_sector(__zenith_fat_list_cluster) + __zenith_fat_list_sector;
+        if (disk_read(sector, __zenith_fat_sector) != 0) return FAT_IO_ERROR;
+
+        while (__zenith_fat_list_offset < 512) {
+            uint8_t* entry = &__zenith_fat_sector[__zenith_fat_list_offset];
+            if (entry[0] == 0) {
+                __zenith_fat_list_cluster = 0;
+                return 0;
+            }
+            __zenith_fat_list_offset += 32;
+            // deleted entries, "." and "..", long names and the volume label
+            if (entry[0] == 0xe5 || entry[0] == '.' || (entry[11] & 0x08)) continue;
+
+            __zenith_fat_long_form(entry, name);
+            *size = __zenith_fat_u32(entry, 28);
+            *is_directory = (entry[11] & 0x10) != 0;
+            return 1;
+        }
+
+        __zenith_fat_list_offset = 0;
+        ++__zenith_fat_list_sector;
+        if (__zenith_fat_list_sector == __zenith_fat_cluster_sectors) {
+            __zenith_fat_list_sector = 0;
+            __zenith_fat_list_cluster = __zenith_fat_next(__zenith_fat_list_cluster);
+            if (__zenith_fat_list_cluster >= __ZENITH_FAT_END) __zenith_fat_list_cluster = 0;
+            // the count stops a corrupt chain from looping forever
+            else if (++__zenith_fat_list_visited >= __zenith_fat_cluster_count) return FAT_IO_ERROR;
+            else if (__zenith_fat_list_cluster == 0) return FAT_IO_ERROR;
+        }
+    }
+    return 0;
 }

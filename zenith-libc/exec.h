@@ -30,6 +30,12 @@ int exec(char* path) {
     uint32_t* magic = slot;
     long* header = slot;
     if (length < 40 || magic[0] != 0x464c455a) return EXEC_INVALID_ZELF;
+    // the name is at most 8 bytes, zero-padded, after three reserved bytes
+    int name_length = file[4];
+    if (name_length > 8 || file[5] != 0 || file[6] != 0 || file[7] != 0) return EXEC_INVALID_ZELF;
+    for (int i = name_length; i < 8; ++i) {
+        if (file[8 + i] != 0) return EXEC_INVALID_ZELF;
+    }
 
     long data_size = header[2];
     long code_size = header[3];

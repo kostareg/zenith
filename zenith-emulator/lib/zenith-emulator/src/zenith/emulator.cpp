@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <algorithm>
 #include <limits>
+#include <optional>
 #include <utility>
 
 namespace zenith::emulator {
@@ -117,6 +118,8 @@ bool Emulator::read_memory(std::uint64_t address, std::size_t width, std::uint64
     value = read_little_endian(memory, address, width, ok);
     if (ok) return true;
 
+    if (read_rom(address, width, value)) return true;
+
     if (read_keyboard_register(address, width, value)) return true;
     if (read_device_register(address, width, value)) return true;
 
@@ -182,7 +185,7 @@ bool Emulator::write_memory(std::uint64_t address, std::size_t width, std::uint6
 }
 
 void Emulator::reset() {
-    pc = 0;
+    pc = rom.empty() ? 0 : kRomBase;
     registers.fill(0);
     memory.fill(0);
     framebuffer.fill(0);
@@ -260,10 +263,27 @@ std::string Emulator::take_uart_output() {
     return std::exchange(uart_output, {});
 }
 
-bool Emulator::load_program(const std::vector<std::uint8_t>& zelf) noexcept {
-    constexpr std::size_t header_size = 40;
-    if (zelf.size() < header_size || zelf[0] != 'Z' || zelf[1] != 'E' || zelf[2] != 'L' || zelf[3] != 'F') {
-        return false;
+namespace {
+
+constexpr std::size_t kZelfHeaderSize = 40;
+
+struct ZelfSections {
+    std::uint64_t data_size;
+    std::uint64_t code_size;
+    std::uint64_t entry_offset;
+};
+
+// the header of a Zelf file, if it is valid and the file holds both sections
+std::optional<ZelfSections> parse_zelf(const std::vector<std::uint8_t>& zelf) noexcept {
+    if (zelf.size() < kZelfHeaderSize || zelf[0] != 'Z' || zelf[1] != 'E' || zelf[2] != 'L' || zelf[3] != 'F') {
+        return std::nullopt;
+    }
+
+    // name length, then three reserved bytes, then the zero-padded name
+    const std::size_t name_length = zelf[4];
+    if (name_length > 8 || zelf[5] != 0 || zelf[6] != 0 || zelf[7] != 0) return std::nullopt;
+    for (std::size_t i = name_length; i < 8; ++i) {
+        if (zelf[8 + i] != 0) return std::nullopt;
     }
 
     const auto read_quad = [&zelf](std::size_t offset) noexcept {
@@ -273,31 +293,79 @@ bool Emulator::load_program(const std::vector<std::uint8_t>& zelf) noexcept {
         }
         return value;
     };
-    const auto data_size = read_quad(16);
-    const auto code_size = read_quad(24);
-    const auto entry_offset = read_quad(32);
+    const ZelfSections sections{read_quad(16), read_quad(24), read_quad(32)};
 
-    const auto body_size = zelf.size() - header_size;
-    if (data_size > kInitialStackPointer || data_size > body_size) return false;
-    if (code_size > kMemorySize - kCodeBase || code_size > body_size - data_size) return false;
-    if (entry_offset >= code_size) return false;
+    const auto body_size = zelf.size() - kZelfHeaderSize;
+    if (sections.data_size > body_size || sections.code_size > body_size - sections.data_size) return std::nullopt;
+    if (sections.code_size % 4 != 0 || sections.entry_offset % 4 != 0) return std::nullopt;
+    if (sections.entry_offset >= sections.code_size) return std::nullopt;
+    return sections;
+}
 
-    const auto data = zelf.begin() + static_cast<std::ptrdiff_t>(header_size);
-    const auto code = data + static_cast<std::ptrdiff_t>(data_size);
+} // namespace
+
+bool Emulator::load_program(const std::vector<std::uint8_t>& zelf) noexcept {
+    const auto sections = parse_zelf(zelf);
+    if (!sections) return false;
+    if (sections->data_size > kInitialStackPointer || sections->code_size > kMemorySize - kCodeBase) return false;
+
+    const auto data = zelf.begin() + static_cast<std::ptrdiff_t>(kZelfHeaderSize);
+    const auto code = data + static_cast<std::ptrdiff_t>(sections->data_size);
     std::copy(data, code, memory.begin());
-    std::copy(code, code + static_cast<std::ptrdiff_t>(code_size), memory.begin() + kCodeBase);
-    pc = kCodeBase + entry_offset;
+    std::copy(code, code + static_cast<std::ptrdiff_t>(sections->code_size), memory.begin() + kCodeBase);
+    pc = kCodeBase + sections->entry_offset;
+    return true;
+}
+
+bool Emulator::load_rom(const std::vector<std::uint8_t>& zelf) noexcept {
+    const auto sections = parse_zelf(zelf);
+    // the ROM starts at its first instruction and has no data section
+    if (!sections || sections->data_size != 0 || sections->entry_offset != 0 || sections->code_size > kRomSize) {
+        return false;
+    }
+
+    rom.assign(kRomSize, 0);
+    const auto code = zelf.begin() + static_cast<std::ptrdiff_t>(kZelfHeaderSize);
+    std::copy(code, code + static_cast<std::ptrdiff_t>(sections->code_size), rom.begin());
+    return true;
+}
+
+void Emulator::unload_rom() noexcept {
+    rom.clear();
+}
+
+bool Emulator::read_rom(std::uint64_t address, std::size_t width, std::uint64_t& value) const noexcept {
+    if (address < kRomBase || rom.empty()) return false;
+
+    const auto offset = address - kRomBase;
+    if (width > rom.size() || offset > rom.size() - width) return false;
+
+    value = 0;
+    for (std::size_t i = 0; i < width; ++i) {
+        value |= static_cast<std::uint64_t>(rom[static_cast<std::size_t>(offset) + i]) << (i * 8U);
+    }
     return true;
 }
 
 bool Emulator::step_from_memory() {
     bool ok = false;
-    const auto instruction = static_cast<std::uint32_t>(read_little_endian(memory, pc, 4, ok));
-    if (!ok) return false;
+    std::uint64_t fetched = read_little_endian(memory, pc, 4, ok);
+    if (!ok && !read_rom(pc, 4, fetched)) return false;
 
     const auto previous_pc = pc;
-    step(instruction);
+    step(static_cast<std::uint32_t>(fetched));
     return pc != previous_pc;
+}
+
+bool Emulator::run(std::uint32_t steps) {
+    for (std::uint32_t i = 0; i < steps; ++i) {
+        if (!step_from_memory()) return false;
+    }
+    return true;
+}
+
+bool Emulator::keyboard_idle() const noexcept {
+    return keyboard_enabled && keyboard_fifo_count == 0;
 }
 
 bool Emulator::load_data(const std::vector<std::uint8_t>& data) noexcept {
@@ -637,13 +705,21 @@ emscripten::val get_framebuffer(zenith::emulator::Emulator& emulator) {
     return emscripten::val(emscripten::typed_memory_view(framebuffer.size(), framebuffer.data()));
 }
 
+// copies a Uint8Array or an array of numbers
+std::vector<std::uint8_t> to_bytes(emscripten::val input) {
+    return emscripten::convertJSArrayToNumberVector<std::uint8_t>(input);
+}
+
 bool load_data(zenith::emulator::Emulator& emulator, emscripten::val input) {
-    const auto length = input["length"].as<std::size_t>();
-    std::vector<std::uint8_t> data(length);
-    for (std::size_t i = 0; i < length; ++i) {
-        data[i] = input[i].as<std::uint8_t>();
-    }
-    return emulator.load_data(data);
+    return emulator.load_data(to_bytes(input));
+}
+
+bool load_rom(zenith::emulator::Emulator& emulator, emscripten::val input) {
+    return emulator.load_rom(to_bytes(input));
+}
+
+void attach_disk(zenith::emulator::Emulator& emulator, emscripten::val input) {
+    emulator.attach_disk(to_bytes(input));
 }
 
 std::string version() {
@@ -655,6 +731,11 @@ EMSCRIPTEN_BINDINGS(zenith_emulator) {
         .constructor<>()
         .function("reset", &zenith::emulator::Emulator::reset)
         .function("loadData", &load_data)
+        .function("loadRom", &load_rom)
+        .function("unloadRom", &zenith::emulator::Emulator::unload_rom)
+        .function("attachDisk", &attach_disk)
+        .function("run", &zenith::emulator::Emulator::run)
+        .function("takeUartOutput", &zenith::emulator::Emulator::take_uart_output)
         .function("pushKeyEvent", &zenith::emulator::Emulator::push_key_event)
         .function("pushPs2ScanCode", &zenith::emulator::Emulator::push_ps2_scan_code)
         .function("step", &zenith::emulator::Emulator::step)

@@ -36,8 +36,6 @@ debugging userspace applications.
 
 This table is an estimation of the features remaining until the first "release-ready" version of Zenith. N/A specifies not applicable.
 
-"RTL (native)" means tested on the board, which nothing has been yet.
-
 |                            | Defined | Emulator (wasm) | Emulator (native) | RTL (simulation) | RTL (native) | PCB | Other |
 | -------------------------- | ------- | --------------- | ----------------- | ---------------- | ------------ | --- | ----- |
 | Arithmetic Instruction Set | ✅       | ✅               | ✅                 | ✅                | ❌            | N/A | N/A   |
@@ -45,20 +43,20 @@ This table is an estimation of the features remaining until the first "release-r
 | Control Instruction Set    | ✅       | ✅               | ✅                 | ✅                | ❌            | N/A | N/A   |
 | Tensor Instruction Set     | ✅       | ❌               | ❌                 | ❌                | ❌            | N/A | N/A   |
 | System Instruction Set     | ✅       | ❌               | ❌                 | ❌                | ❌            | N/A | N/A   |
-| Executable Format          | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ❌     |
-| Filesystem Format          | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ❌     |
+| Executable Format          | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
+| Filesystem Format          | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
 | System Calls               | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ❌     |
 | MMIO                       | -       | -               | -                 | -                | -            | -   | -     |
 | ► Framebuffer (VGA)        | ✅       | ✅               | ✅                 | ❌                | ❌            | ✅   | N/A   |
 | ► Keyboard (PS/2)          | ✅       | ✅               | ✅                 | ✅                | ❌            | ✅   | N/A   |
 | ► Serial port (UART)       | ✅       | ❌               | ❌                 | ✅                | ❌            | ✅   | N/A   |
 | ► Mouse (PS/2)             | ✅       | ❌               | ❌                 | ❌                | ❌            | ✅   | N/A   |
-| ► Storage (SD)             | ✅       | ❌               | ❌                 | ❌                | ❌            | ✅   | N/A   |
+| ► Storage (SD)             | ✅       | ✅               | ✅                 | ✅                | ❌            | ✅   | N/A   |
 | Assembly Language          | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
 | C-like Language            | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
-| Boot                       | N/A     | N/A             | N/A               | N/A              | N/A          | N/A | ❌     |
+| Boot                       | N/A     | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
 | Standard Library           | N/A     | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
-| Kernel                     | N/A     | N/A             | N/A               | N/A              | N/A          | N/A | ❌     |
+| Kernel                     | N/A     | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
 
 ## Development Dependencies
 

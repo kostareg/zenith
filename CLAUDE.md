@@ -26,7 +26,8 @@ language model (such as SmolLM) on it unaided. It is primarily a learning projec
 ## Hardware state (2026-12-30)
 
 - The CPU runs programs from DDR3 through an AXI bridge to the memory controller, on its 125 MHz user clock.
-  A boot ROM loads Zelf executables over the UART into memory at 0x80000; the stack grows down from there.
+  A boot ROM loads `KERNEL.ZLF`, a shell, from the FAT32 card into memory at 0x80000; the stack grows down from there.
+  `tools/make_card.sh` writes a card image. There is no VGA in RTL, so the shell copies its output to the UART.
 - Peripherals in RTL: PS/2 keyboard (scan code set 2 to USB HID codes), UART, and a read-only block device
   on an SD card in SPI mode. Unmapped addresses read zero. There are no traps yet; divide by zero leaves `rd` unchanged, as in the emulator.
 - Multiply and divide take several cycles. The emulator's memory is 1 MiB.

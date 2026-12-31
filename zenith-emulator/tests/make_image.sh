@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the test programs and a FAT32 image holding some of them, for the emulator and hardware tests.
+# Builds the test programs and a FAT32 image holding some of them and the kernel, for the emulator and hardware
+# tests.
 # usage: make_image.sh <compiler> <assembler> <output directory>
 set -euo pipefail
 
@@ -17,6 +18,20 @@ for source in "$tests"/programs/*.c; do
     name=$(basename "$source" .c)
     program "$source" "$build/$name.zlf"
 done
+program "$tests/../../zenith-kernel/main.c" "$build/KERNEL.ZLF"
+
+# copies of a valid program, each breaking one rule of the Zelf header
+broken() { # name offset byte
+    cp "$build/grand.zlf" "$build/$1.zlf"
+    printf "\\x$(printf '%02x' "$3")" | dd of="$build/$1.zlf" bs=1 seek="$2" conv=notrunc status=none
+}
+code_size=$(od -An -tu1 -j24 -N1 "$build/grand.zlf")
+broken magic 0 0
+broken namelen 4 9
+broken reserved 5 1
+broken padding 15 65
+broken codesize 24 $((code_size - 2))
+broken entry 32 2
 
 # 512-byte clusters, so that files and directories span several
 image="$build/disk.img"
@@ -47,5 +62,8 @@ put "$build/child.zlf" bin/child.zlf
 put "$build/grand.zlf" bin/grand.zlf
 put "$build/pattern" bin/notzelf.zlf
 put "$build/first" "a long file name.txt"
+put "$build/KERNEL.ZLF" KERNEL.ZLF
+mmd -i "$image" ::bad
+for name in magic namelen reserved padding codesize entry; do put "$build/$name.zlf" "bad/$name.zlf"; done
 
 fsck.fat -n "$image" > /dev/null

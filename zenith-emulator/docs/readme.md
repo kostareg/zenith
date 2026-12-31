@@ -20,7 +20,16 @@ the program sends over the UART, until it halts. `--disk` attaches an image to t
 zenith-emulator-app --disk disk.img program.zlf
 ```
 
-`tests/fat32_test.sh` builds the toolchain and runs the FAT32 and program loading tests. It needs `mkfs.fat` and
+To boot as the hardware does, give it the boot ROM (assembled from `zenith-hardware/boot/loader.zasm`) and a card
+image (see `tools/make_card.sh`). The app has no screen: it prints what the kernel sends over the UART, and `--type`
+types on the keyboard. To use the screen and keyboard, boot the image in `zenith-web`.
+
+```bash
+zenith-assembler-app -o loader.zlf zenith-hardware/boot/loader.zasm
+zenith-emulator-app --rom loader.zlf --disk card.img --type $'ls\nrun bin/hello.zlf\n'
+```
+
+`tests/fat32_test.sh` builds the toolchain and runs the FAT32, program loading and boot tests. It needs `mkfs.fat` and
 `mtools`.
 
 ## WebAssembly build

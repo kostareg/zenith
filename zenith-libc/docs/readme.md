@@ -14,7 +14,8 @@ it's all kept simple enough to understand by a quick read.
 ## Storage and programs
 
 - `disk.h`: `disk_read` reads a sector from the block device.
-- `fat32.h`: `fat_mount`, then `fat_load(path, destination, capacity)` reads a file from a FAT32 volume.
+- `fat32.h`: `fat_mount`, then `fat_load(path, destination, capacity)` reads a file from a FAT32 volume, and
+  `fat_open_dir(path)` with `fat_next_entry(name, &size, &is_directory)` lists a directory.
 - `exec.h`: `exec(path)` replaces the running program with a Zelf executable from the volume. It does not return unless
   it fails.
 

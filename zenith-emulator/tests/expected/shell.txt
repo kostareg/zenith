@@ -1,0 +1,46 @@
+Zenith. Type help for the commands.
+$ help
+help         show this
+ls [path]    list a directory
+run <path>   run a program; reset to come back
+$ ls
+BIN/
+MANY/
+FIRST.TXT  N
+EMPTY.TXT  N
+AFTER.TXT  N
+ALONGF~1.TXT  N
+KERNEL.ZLF  N
+BAD/
+$ ls bin
+DEEP/
+CHILD.ZLF  N
+GRAND.ZLF  N
+NOTZELF.ZLF  N
+$ ls bin/deep
+PATTERN.TXT  N
+$ ls first.txt
+not a directory
+$ ls none
+not found
+$ nothing
+command not found
+$ run none
+not found
+$ run bin
+not a file
+$ run bad/magic.zlf
+not a Zelf program
+$ run bad/namelen.zlf
+not a Zelf program
+$ run bad/reserved.zlf
+not a Zelf program
+$ run bad/padding.zlf
+not a Zelf program
+$ run bad/codesize.zlf
+not a Zelf program
+$ run bad/entry.zlf
+not a Zelf program
+$ run bin/child.zlf
+child 1234 hello from child
+grandchild 4321 done

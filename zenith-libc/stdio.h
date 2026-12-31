@@ -274,9 +274,18 @@ uint8_t __ZENITH_LIBC_ASCII_BITMAP[__ZENITH_LIBC_ASCII_FONT_COUNT * __ZENITH_LIB
 #define __ZENITH_LIBC_FB_PIXEL_BASE 0xffffffffffa11400ULL
 #define __ZENITH_LIBC_FB_CONTROL_BASE 0xffffffffffa01400ULL
 
+// clears the line of text starting at pixel row y
+void __zenith_libc_clear_line(int y) {
+    long top = y;
+    long *pixels = __ZENITH_LIBC_FB_PIXEL_BASE + top * __ZENITH_LIBC_FB_WIDTH * 3;
+    long count = __ZENITH_LIBC_LINE_HEIGHT * __ZENITH_LIBC_FB_WIDTH * 3 / 8;
+    for (long i = 0; i < count; ++i) pixels[i] = 0;
+}
+
 void enable_framebuffer() {
     long *control = __ZENITH_LIBC_FB_CONTROL_BASE;
     *control = 2L << 32;
+    __zenith_libc_clear_line(0);
 }
 
 void __zenith_libc_put_white_pixel(int x, int y) {
@@ -309,6 +318,14 @@ int __zenith_libc_ascii_font_pixel(unsigned char c, int x, int y) {
 
 uint16_t __zenith_libc_cursor_x = 0;
 uint16_t __zenith_libc_cursor_y = 0;
+
+// moves to the start of the next line, going back to the top at the bottom of the screen
+void __zenith_libc_new_line() {
+    __zenith_libc_cursor_x = 0;
+    __zenith_libc_cursor_y = __zenith_libc_cursor_y + __ZENITH_LIBC_LINE_HEIGHT;
+    if (__zenith_libc_cursor_y + __ZENITH_LIBC_LINE_HEIGHT > __ZENITH_LIBC_FB_HEIGHT) __zenith_libc_cursor_y = 0;
+    __zenith_libc_clear_line(__zenith_libc_cursor_y);
+}
 
 void __zenith_libc_draw_ascii_char(char c) {
     unsigned char code = c;
@@ -360,8 +377,7 @@ char __zenith_libc_int_to_char(int digit) {
 
 void __zenith_libc_print_char(char c) {
     if (c == '\n') {
-        __zenith_libc_cursor_x = 0;
-        __zenith_libc_cursor_y = __zenith_libc_cursor_y + __ZENITH_LIBC_LINE_HEIGHT;
+        __zenith_libc_new_line();
         return;
     }
 
@@ -408,11 +424,10 @@ void __zenith_libc_print_int(int value) {
 void printf(char *word) {
     while (*word) {
         if (*word == '\n') {
-            __zenith_libc_cursor_x = 0;
-            __zenith_libc_cursor_y = __zenith_libc_cursor_y + __ZENITH_LIBC_LINE_HEIGHT;
+            __zenith_libc_new_line();
         } else if (*word == '\b') {
             __zenith_libc_cursor_x = __zenith_libc_cursor_x - __ZENITH_LIBC_CELL_WIDTH;
-            __zenith_libc_erase_char(' ');
+            __zenith_libc_erase_char();
         } else {
             __zenith_libc_draw_ascii_char(*word);
             __zenith_libc_cursor_x = __zenith_libc_cursor_x + __ZENITH_LIBC_CELL_WIDTH;
@@ -434,8 +449,7 @@ void printf_ints(char* word, int* xs) {
     uint8_t i = 0;
     while (*word) {
         if (*word == '\n') {
-            __zenith_libc_cursor_x = 0;
-            __zenith_libc_cursor_y = __zenith_libc_cursor_y + __ZENITH_LIBC_LINE_HEIGHT;
+            __zenith_libc_new_line();
         } else if (*word == '%') {
             ++word;
             if (*word == 'd') {
@@ -519,11 +533,13 @@ void enable_keyboard() {
     *control = 0x8;
 }
 
+// the longest line scanf() stores; further characters are ignored
+#define __ZENITH_LIBC_LINE_MAX 99
+
 /// @brief C-style scanf function to poll from the keyboard.
 /// @param c reference to character buffer
 ///
-/// Defaults to receiving characters, does not support other types. Note: the buffer should be large enough to store a
-/// line. Otherwise is undefined behaviour.
+/// Defaults to receiving characters, does not support other types. The buffer must hold 100 bytes.
 void scanf(char* c) {
     uint32_t *control = KEYBOARD_STATUS_CONTROL;
     uint32_t *key_event = KEYBOARD_KEY_EVENT;
@@ -531,33 +547,34 @@ void scanf(char* c) {
 
     while (1) {
         uint32_t status = *control;
+        if ((status & 0x1) == 0) continue;
 
-        if (status & 0x1) {
-            uint32_t event = *key_event;
-            uint32_t key_code = event & 0xFFFF;
-            uint32_t pressed = (event >> 16) & 1;
+        uint32_t event = *key_event;
+        uint32_t key_code = event & 0xFFFF;
+        // releases are ignored
+        if (((event >> 16) & 1) == 0) continue;
 
-            if (key_code == 40) {
-                // enter
-                c[i] = 0;
-                printf("\n");
-                return;
-            } else if (key_code == 42 && i > 0) {
-                // backspace
+        if (key_code == 40) {
+            // enter
+            c[i] = 0;
+            printf("\n");
+            return;
+        }
+        if (key_code == 42) {
+            // backspace
+            if (i > 0) {
                 --i;
                 printf("\b");
-                continue;
             }
+            continue;
+        }
 
-            if (pressed) {
-                char ch = hid_to_ascii(key_code);
-                if (ch) {
-                    c[i] = ch;
-                    char list[2] = {ch, 0};
-                    printf(list);
-                    ++i;
-                }
-            }
+        char ch = hid_to_ascii(key_code);
+        if (ch && i < __ZENITH_LIBC_LINE_MAX) {
+            c[i] = ch;
+            char list[2] = {ch, 0};
+            printf(list);
+            ++i;
         }
     }
 }

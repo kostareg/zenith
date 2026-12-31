@@ -2,8 +2,8 @@
 
 import soc_pkg::*;
 
-// the whole system from reset: the boot ROM receives a program over the UART and runs it.
-// Run from zenith-hardware, after make has built build/loader.hex and the programs.
+// the whole system from reset: the boot ROM loads KERNEL.ZLF from the card and runs it.
+// Run from zenith-hardware, after make has built build/loader.hex and build/sd.
 module boot_tb #(
     parameter bit EXTERNAL_RAM = 1'b0
 );
@@ -18,7 +18,7 @@ module boot_tb #(
     logic uart_rx = 1'b1;
     logic uart_tx;
     logic sd_clk, sd_mosi, sd_cs_n;
-    logic sd_miso = 1'b1;           // no card
+    logic sd_miso;
     bus_pkg::bus_req_t ram_req;
     bus_pkg::bus_rsp_t ram_rsp;
     int failures = 0;
@@ -28,8 +28,11 @@ module boot_tb #(
         .EXTERNAL_RAM(EXTERNAL_RAM),
         .ROM_FILE("build/loader.hex"),
         .RESET_PC(ROM_BASE),
-        .UART_CLKS_PER_BIT(CLKS_PER_BIT)
+        .UART_CLKS_PER_BIT(CLKS_PER_BIT),
+        .SD_POWER_UP(100)
     ) dut (.*);
+
+    sd_card_model card (.*);
 
     if (EXTERNAL_RAM) begin : ddr
         logic axi_awvalid, axi_awready, axi_wvalid, axi_wready, axi_bvalid, axi_bready;
@@ -56,52 +59,33 @@ module boot_tb #(
         output_text = $sformatf("%s%c", output_text, value);
     end
 
-    task automatic send_byte(input logic [7:0] value);
-        logic [9:0] frame;
-        frame = {1'b1, value, 1'b0};
-        for (int i = 0; i < 10; i++) begin
-            uart_rx = frame[i];
-            repeat (CLKS_PER_BIT) @(posedge clock);
-        end
-    endtask
-
-    task automatic run(input string path, input string expected);
-        int file, value;
-
+    task automatic run(input string image, input string expected);
         reset = 1'b1;
+        card.reset();
+        card.open(image);
         repeat (5) @(posedge clock);
         output_text = "";
         reset = 1'b0;
 
-        file = $fopen(path, "rb");
-        if (file == 0) $fatal(1, "cannot open %s", path);
-        send_byte("x");     // noise, then a false start
-        send_byte("Z");
-        value = $fgetc(file);
-        while (value != -1) begin
-            send_byte(8'(value));
-            value = $fgetc(file);
-        end
-        $fclose(file);
-
-        for (int i = 0; output_text.len() < expected.len() && i < 5_000_000; i++)
+        for (int i = 0; output_text.len() < expected.len() && i < 20_000_000; i++)
             @(posedge clock);
         repeat (20 * CLKS_PER_BIT) @(posedge clock);
 
         if (output_text != expected) begin
-            $error("%s: expected \"%s\", got \"%s\" (pc=0x%016h)", path, expected, output_text, dut.processor.pc);
+            $error("%s: expected \"%s\", got \"%s\" (pc=0x%016h)", image, expected, output_text, dut.processor.pc);
             failures++;
         end
     endtask
 
     initial begin
-        run("build/programs/hello.zlf", "Hello\n");
-        run("build/programs/compiled.zlf", "fib 144 sum 328350 big 7\n");
+        run("build/sd/hello.img", "Hello\n");
+        run("build/sd/compiled.img", "fib 144 sum 328350 big 7\n");
+        run("build/sd/empty.img", "no KERNEL.ZLF\n");
 
-        if (failures == 0)
+        if (failures + card.failures == 0)
             $display("All boot tests passed.");
         else
-            $fatal(1, "%0d boot test(s) failed.", failures);
+            $fatal(1, "%0d boot test(s) failed.", failures + card.failures);
         $finish;
     end
 

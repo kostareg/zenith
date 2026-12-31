@@ -1,35 +1,184 @@
-# Boot ROM: receive a Zelf program over the UART, copy its data to address 0
-# and its code to 0x80000, then jump to its entry point.
+# Boot ROM: load KERNEL.ZLF from the root directory of the FAT32 volume on the
+# storage device, copy its data to address 0 and its code to 0x80000, and jump to
+# its entry point. See "Programs and Booting" in docs/v0.1.0.md.
 #
-# a7 = UART registers, a6 = RX_READY mask, s6 = 0x80000
+# The ROM uses no RAM of its own: it reads the volume from the device's sector
+# buffer. There is no stack, so each routine has its own link register.
+#
+# a7 = device registers: UART at 0, block device at 256, sector buffer at 512
+# a6 = 255, for unsigned bytes
+# s0 = sectors per cluster, s1 = first FAT sector, s2 = first data sector
+# s3, s4, s5 = data size, code size, entry offset; s6 = 0x80000
+# k0 = current cluster, k1 = next sector in it, k2 = next byte in the buffer,
+# k3 = bytes left in the file
 .main
     addi a7, zero, -1536
     muli a7, a7, 4096
     addi a7, a7, 4096
-    addi a6, zero, 1
+    addi a6, zero, 255
     addi s6, zero, 128
     muli s6, s6, 4096
-    addi t2, zero, 90           # Z
-    addi t3, zero, 69           # E
-    addi t4, zero, 76           # L
-    addi t5, zero, 70           # F
 
-    # wait for the magic number, discarding anything else
-    hunt: jal ra, getbyte
-    bne t0, t2, hunt
-    got_z: jal ra, getbyte
-    beq t0, t2, got_z
-    bne t0, t3, hunt
+    # the card is still starting just after reset
+    starting: l32 t0, a7, 264
+    addi t1, zero, 1
+    and t1, t0, t1
+    bne t1, zero, starting
+    addi t1, zero, 4            # PRESENT
+    and t1, t0, t1
+    beq t1, zero, no_card
+
+    # the boot sector
+    addi t1, zero, 0
+    jal t7, read_sector
+    l8 t0, a7, 1022
+    and t0, t0, a6
+    addi t1, zero, 85
+    bne t0, t1, not_fat32
+    l8 t0, a7, 1023
+    and t0, t0, a6
+    addi t1, zero, 170
+    bne t0, t1, not_fat32
+
+    addi t3, a7, 523            # bytes per sector
+    jal t6, u16at
+    addi t0, zero, 512
+    bne t4, t0, not_fat32
+    addi t3, a7, 529            # root entries, zero on FAT32
+    jal t6, u16at
+    bne t4, zero, not_fat32
+    addi t3, a7, 534            # 16-bit sectors per FAT, zero on FAT32
+    jal t6, u16at
+    bne t4, zero, not_fat32
+
+    l8 s0, a7, 525              # sectors per cluster
+    and s0, s0, a6
+    beq s0, zero, not_fat32
+    addi t3, a7, 526            # reserved sectors
+    jal t6, u16at
+    add s1, t4, zero
+    addi t3, a7, 548            # sectors per FAT
+    jal t6, u32at
+    add a1, t4, zero
+    l8 a2, a7, 528              # number of FATs
+    and a2, a2, a6
+    mul a2, a2, a1
+    add s2, s1, a2
+    addi t3, a7, 552            # flags: with mirroring off, one FAT is in use
+    jal t6, u16at
+    addi t0, zero, 128
+    and t0, t4, t0
+    beq t0, zero, mirrored
+    addi t0, zero, 15
+    and t0, t4, t0
+    mul t0, t0, a1
+    add s1, s1, t0
+    mirrored: addi t3, a7, 556  # root cluster
+    jal t6, u32at
+    add k0, t4, zero
+
+    # find the kernel: a4 = sector of the cluster, a3 = directory entry
+    directory: addi t0, zero, 2
+    blt k0, t0, no_kernel
+    addi a4, zero, 0
+    directory_sector: addi t1, k0, -2
+    mul t1, t1, s0
+    add t1, t1, s2
+    add t1, t1, a4
+    jal t7, read_sector
+    addi a3, a7, 512
+    addi a5, a7, 1024
+    entry: l8 t0, a3, 0
+    beq t0, zero, no_kernel     # end of the directory
+    l8 t0, a3, 0
+    and t0, t0, a6
+    addi t1, zero, 75
+    bne t0, t1, next_entry
+    l8 t0, a3, 1
+    and t0, t0, a6
+    addi t1, zero, 69
+    bne t0, t1, next_entry
+    l8 t0, a3, 2
+    and t0, t0, a6
+    addi t1, zero, 82
+    bne t0, t1, next_entry
+    l8 t0, a3, 3
+    and t0, t0, a6
+    addi t1, zero, 78
+    bne t0, t1, next_entry
+    l8 t0, a3, 4
+    and t0, t0, a6
+    addi t1, zero, 69
+    bne t0, t1, next_entry
+    l8 t0, a3, 5
+    and t0, t0, a6
+    addi t1, zero, 76
+    bne t0, t1, next_entry
+    l8 t0, a3, 6
+    and t0, t0, a6
+    addi t1, zero, 32
+    bne t0, t1, next_entry
+    l8 t0, a3, 7
+    and t0, t0, a6
+    addi t1, zero, 32
+    bne t0, t1, next_entry
+    l8 t0, a3, 8
+    and t0, t0, a6
+    addi t1, zero, 90
+    bne t0, t1, next_entry
+    l8 t0, a3, 9
+    and t0, t0, a6
+    addi t1, zero, 76
+    bne t0, t1, next_entry
+    l8 t0, a3, 10
+    and t0, t0, a6
+    addi t1, zero, 70
+    bne t0, t1, next_entry
+    l8 t0, a3, 11
+    addi t1, zero, 24           # not a volume label or a directory
+    and t0, t0, t1
+    beq t0, zero, found
+    next_entry: addi a3, a3, 32
+    blt a3, a5, entry
+    addi a4, a4, 1
+    blt a4, s0, directory_sector
+    jal k4, next_cluster
+    j directory
+
+    found: addi t3, a3, 20      # first cluster, high half
+    jal t6, u16at
+    muli a1, t4, 256
+    muli a1, a1, 256
+    addi t3, a3, 26             # and low half
+    jal t6, u16at
+    or k0, a1, t4
+    addi t3, a3, 28             # size
+    jal t6, u32at
+    add k3, t4, zero
+    addi k1, zero, 0
+    addi k2, zero, 512          # nothing in the buffer yet
+    addi t0, zero, 2
+    blt k0, t0, bad_kernel
+
+    # the Zelf header
     jal ra, getbyte
-    bne t0, t4, hunt
+    addi t1, zero, 90           # Z
+    bne t0, t1, bad_kernel
     jal ra, getbyte
-    bne t0, t5, hunt
+    addi t1, zero, 69           # E
+    bne t0, t1, bad_kernel
+    jal ra, getbyte
+    addi t1, zero, 76           # L
+    bne t0, t1, bad_kernel
+    jal ra, getbyte
+    addi t1, zero, 70           # F
+    bne t0, t1, bad_kernel
 
     # name length, reserved and name
-    addi s2, zero, 12
+    addi a5, zero, 12
     skip: jal ra, getbyte
-    addi s2, s2, -1
-    bne s2, zero, skip
+    addi a5, a5, -1
+    bne a5, zero, skip
 
     jal s7, getquad
     add s3, a0, zero            # data size
@@ -38,26 +187,31 @@
     jal s7, getquad
     add s5, a0, zero            # entry offset
 
-    blt s3, zero, hunt
-    bgt s3, s6, hunt
-    blt s4, zero, hunt
-    bgt s4, s6, hunt
-    blt s5, zero, hunt
-    bge s5, s4, hunt
+    blt s3, zero, bad_kernel
+    bgt s3, s6, bad_kernel
+    blt s4, zero, bad_kernel
+    bgt s4, s6, bad_kernel
+    blt s5, zero, bad_kernel
+    bge s5, s4, bad_kernel
+    addi t0, zero, 3
+    and t1, s4, t0
+    bne t1, zero, bad_kernel
+    and t1, s5, t0
+    bne t1, zero, bad_kernel
 
-    addi s2, zero, 0
-    data: bge s2, s3, data_done
+    addi a5, zero, 0
+    data: bge a5, s3, data_done
     jal ra, getbyte
-    s8 t0, s2, 0
-    addi s2, s2, 1
+    s8 t0, a5, 0
+    addi a5, a5, 1
     j data
 
-    data_done: addi s2, zero, 0
-    code: bge s2, s4, run
+    data_done: addi a5, zero, 0
+    code: bge a5, s4, run
     jal ra, getbyte
-    add t1, s6, s2
+    add t1, s6, a5
     s8 t0, t1, 0
-    addi s2, s2, 1
+    addi a5, a5, 1
     j code
 
     # a0, a1: no arguments; a2, a3: the data section
@@ -68,14 +222,7 @@
     add t0, s6, s5
     jalr zero, t0, 0
 
-    # t0 = the next byte received
-    getbyte: l32 t1, a7, 0
-    and t1, t1, a6
-    beq t1, zero, getbyte
-    l32 t0, a7, 4
-    jalr zero, ra, 0
-
-    # a0 = the next eight bytes, little-endian; returns through s7
+    # a0 = the next eight bytes of the file, little-endian; returns through s7
     getquad: addi a0, zero, 0
     addi a1, zero, 0
     addi a2, zero, 64
@@ -85,3 +232,215 @@
     addi a1, a1, 8
     blt a1, a2, quad_byte
     jalr zero, s7, 0
+
+    # t0 = the next byte of the file; returns through ra
+    getbyte: beq k3, zero, bad_kernel
+    addi t0, zero, 512
+    blt k2, t0, buffered
+    blt k1, s0, same_cluster
+    jal k4, next_cluster
+    addi t0, zero, 2
+    blt k0, t0, bad_kernel
+    addi k1, zero, 0
+    same_cluster: addi t1, k0, -2
+    mul t1, t1, s0
+    add t1, t1, s2
+    add t1, t1, k1
+    jal t7, read_sector
+    addi k1, k1, 1
+    addi k2, zero, 0
+    buffered: add t0, a7, k2
+    l8 t0, t0, 512
+    and t0, t0, a6
+    addi k2, k2, 1
+    addi k3, k3, -1
+    jalr zero, ra, 0
+
+    # k0 = the cluster after k0, or zero at the end of the chain; returns through k4
+    next_cluster: divi t1, k0, 128
+    muli t0, t1, 128
+    sub t2, k0, t0
+    muli t2, t2, 4
+    add t3, a7, t2
+    addi t3, t3, 512
+    add t1, t1, s1
+    jal t7, read_sector
+    jal t6, u32at
+    addi t0, zero, 1
+    addi t1, zero, 28
+    sll t0, t0, t1
+    addi t1, t0, -1
+    and k0, t4, t1              # the low 28 bits
+    addi t1, t0, -8             # 0x0ffffff8 and up end the chain
+    blt k0, t1, chained
+    addi k0, zero, 0
+    chained: jalr zero, k4, 0
+
+    # reads sector t1 into the buffer; returns through t7
+    read_sector: l32 t0, a7, 264
+    addi t2, zero, 1
+    and t0, t0, t2
+    bne t0, zero, read_sector
+    s32 t1, a7, 256
+    s32 t2, a7, 260
+    reading: l32 t0, a7, 264
+    addi t2, zero, 1
+    and t2, t0, t2
+    bne t2, zero, reading
+    addi t2, zero, 2            # ERROR
+    and t0, t0, t2
+    bne t0, zero, disk_error
+    jalr zero, t7, 0
+
+    # t4 = the little-endian value at address t3; returns through t6
+    u16at: l8 t4, t3, 0
+    and t4, t4, a6
+    l8 t5, t3, 1
+    and t5, t5, a6
+    muli t5, t5, 256
+    or t4, t4, t5
+    jalr zero, t6, 0
+
+    u32at: l8 t4, t3, 3
+    and t4, t4, a6
+    muli t4, t4, 256
+    l8 t5, t3, 2
+    and t5, t5, a6
+    or t4, t4, t5
+    muli t4, t4, 256
+    l8 t5, t3, 1
+    and t5, t5, a6
+    or t4, t4, t5
+    muli t4, t4, 256
+    l8 t5, t3, 0
+    and t5, t5, a6
+    or t4, t4, t5
+    jalr zero, t6, 0
+
+    # sends a0 over the UART; returns through t7
+    putc: l32 t0, a7, 0
+    addi t1, zero, 2            # TX_READY
+    and t0, t0, t1
+    beq t0, zero, putc
+    s8 a0, a7, 8
+    jalr zero, t7, 0
+
+    # failures: say why on the UART and stop
+    no_card:
+    addi a0, zero, 110
+    jal t7, putc
+    addi a0, zero, 111
+    jal t7, putc
+    addi a0, zero, 32
+    jal t7, putc
+    addi a0, zero, 99
+    jal t7, putc
+    addi a0, zero, 97
+    jal t7, putc
+    addi a0, zero, 114
+    jal t7, putc
+    addi a0, zero, 100
+    jal t7, putc
+    addi a0, zero, 10
+    jal t7, putc
+    j halt
+    disk_error:
+    addi a0, zero, 100
+    jal t7, putc
+    addi a0, zero, 105
+    jal t7, putc
+    addi a0, zero, 115
+    jal t7, putc
+    addi a0, zero, 107
+    jal t7, putc
+    addi a0, zero, 32
+    jal t7, putc
+    addi a0, zero, 101
+    jal t7, putc
+    addi a0, zero, 114
+    jal t7, putc
+    addi a0, zero, 114
+    jal t7, putc
+    addi a0, zero, 111
+    jal t7, putc
+    addi a0, zero, 114
+    jal t7, putc
+    addi a0, zero, 10
+    jal t7, putc
+    j halt
+    not_fat32:
+    addi a0, zero, 110
+    jal t7, putc
+    addi a0, zero, 111
+    jal t7, putc
+    addi a0, zero, 116
+    jal t7, putc
+    addi a0, zero, 32
+    jal t7, putc
+    addi a0, zero, 70
+    jal t7, putc
+    addi a0, zero, 65
+    jal t7, putc
+    addi a0, zero, 84
+    jal t7, putc
+    addi a0, zero, 51
+    jal t7, putc
+    addi a0, zero, 50
+    jal t7, putc
+    addi a0, zero, 10
+    jal t7, putc
+    j halt
+    no_kernel:
+    addi a0, zero, 110
+    jal t7, putc
+    addi a0, zero, 111
+    jal t7, putc
+    addi a0, zero, 32
+    jal t7, putc
+    addi a0, zero, 75
+    jal t7, putc
+    addi a0, zero, 69
+    jal t7, putc
+    addi a0, zero, 82
+    jal t7, putc
+    addi a0, zero, 78
+    jal t7, putc
+    addi a0, zero, 69
+    jal t7, putc
+    addi a0, zero, 76
+    jal t7, putc
+    addi a0, zero, 46
+    jal t7, putc
+    addi a0, zero, 90
+    jal t7, putc
+    addi a0, zero, 76
+    jal t7, putc
+    addi a0, zero, 70
+    jal t7, putc
+    addi a0, zero, 10
+    jal t7, putc
+    j halt
+    bad_kernel:
+    addi a0, zero, 98
+    jal t7, putc
+    addi a0, zero, 97
+    jal t7, putc
+    addi a0, zero, 100
+    jal t7, putc
+    addi a0, zero, 32
+    jal t7, putc
+    addi a0, zero, 107
+    jal t7, putc
+    addi a0, zero, 101
+    jal t7, putc
+    addi a0, zero, 114
+    jal t7, putc
+    addi a0, zero, 110
+    jal t7, putc
+    addi a0, zero, 101
+    jal t7, putc
+    addi a0, zero, 108
+    jal t7, putc
+    addi a0, zero, 10
+    jal t7, putc
+    halt: j halt

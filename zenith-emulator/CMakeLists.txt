@@ -47,6 +47,8 @@ if(ZENITH_EMULATOR_BUILD_WASM)
     "SHELL:-s EXPORT_ES6=1"
     "SHELL:-s ENVIRONMENT=web,worker,node"
     "SHELL:-lembind"
+    # a disk image is far larger than the default heap
+    "SHELL:-s ALLOW_MEMORY_GROWTH=1"
     "SHELL:--emit-tsd zenith-emulator.d.ts"
   )
 endif()

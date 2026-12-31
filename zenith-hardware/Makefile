@@ -32,13 +32,14 @@ SRCS_cpu_tb                   := $(CPU) $(MEM)
 SRCS_soc_tb                   := $(CPU) design/soc_pkg.sv design/bus_interconnect.sv design/bus_to_apb.sv \
 	design/bram.sv $(KEYBOARD) $(UART) design/sd_card.sv design/soc.sv
 
-SRCS_boot_tb                  := $(SRCS_soc_tb) design/axi_bridge.sv tests/axi_memory_model.sv
+SRCS_boot_tb                  := $(SRCS_soc_tb) design/axi_bridge.sv tests/axi_memory_model.sv tests/sd_card_model.sv
 SRCS_boot_ddr_tb              := $(SRCS_boot_tb) tests/boot_tb.sv
 SRCS_sd_card_tb               := $(SD) tests/sd_card_model.sv
 SRCS_fat32_tb                 := $(SRCS_soc_tb) tests/sd_card_model.sv
+SRCS_shell_tb                 := $(SRCS_fat32_tb)
 SRCS_axi_bridge_tb            := design/bus_pkg.sv design/load_store_unit.sv design/axi_bridge.sv tests/axi_memory_model.sv
 
-TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb uart_tb boot_tb axi_bridge_tb boot_ddr_tb sd_card_tb fat32_tb
+TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb soc_tb keyboard_tb uart_tb boot_tb axi_bridge_tb boot_ddr_tb sd_card_tb fat32_tb shell_tb
 
 # the toolchain, and the programs it builds: the boot ROM and the test programs
 ASSEMBLER := $(TOOLCHAIN)/zasm
@@ -87,14 +88,27 @@ $(LOADER): boot/loader.zasm tools/zelf2hex.py $(ASSEMBLER)
 	$(assemble)
 	$(HOSTENV) python3 tools/zelf2hex.py $(basename $@).d/out.zlf $@
 
-run-boot_tb run-boot_ddr_tb: $(LOADER) $(PROGRAMS)
+run-boot_tb run-boot_ddr_tb: $(LOADER) $(BUILD)/sd/hello.img $(BUILD)/sd/compiled.img $(BUILD)/sd/empty.img
 
 # the disk images and programs of the storage tests; the FAT32 ones are shared with the emulator
 DISK_TESTS := ../zenith-emulator/tests
 
-$(BUILD)/sd/disk.img: $(DISK_TESTS)/make_image.sh $(wildcard $(DISK_TESTS)/programs/*.c ../zenith-libc/*.h) $(ASSEMBLER) $(COMPILER)
+$(BUILD)/sd/disk.img: $(DISK_TESTS)/make_image.sh $(wildcard $(DISK_TESTS)/programs/*.c ../zenith-libc/*.h) ../zenith-kernel/main.c $(ASSEMBLER) $(COMPILER)
 	@mkdir -p $(@D)
 	$(HOSTENV) $(DISK_TESTS)/make_image.sh $(abspath $(COMPILER)) $(abspath $(ASSEMBLER)) $(abspath $(@D))
+
+# cards for boot_tb, each with one of the test programs as its kernel
+$(BUILD)/sd/hello.img $(BUILD)/sd/compiled.img: $(BUILD)/sd/%.img: $(BUILD)/programs/%.zlf
+	@mkdir -p $(@D)
+	rm -f $@
+	$(HOSTENV) mkfs.fat -F 32 -s 1 -C $@ 65536 > /dev/null
+	# fill the first cluster of the root directory, so the boot ROM has to follow its chain
+	for i in $$(seq 16); do $(HOSTENV) mcopy -i $@ Makefile ::F$$i.TXT || exit 1; done
+	$(HOSTENV) mcopy -i $@ $< ::KERNEL.ZLF
+
+$(BUILD)/sd/empty.img:
+	@mkdir -p $(@D)
+	$(HOSTENV) mkfs.fat -F 32 -s 1 -C $@ 65536 > /dev/null
 
 # 16 sectors, byte i of sector s being (s * 7 + i) % 251
 $(BUILD)/sd/pattern.img:
@@ -103,6 +117,7 @@ $(BUILD)/sd/pattern.img:
 
 run-sd_card_tb: $(BUILD)/sd/pattern.img
 run-fat32_tb: $(BUILD)/sd/disk.img
+run-shell_tb: $(BUILD)/sd/disk.img $(LOADER)
 
 $(BUILD)/%/sim: tests/%.sv $$(SRCS_$$*) Makefile
 	@mkdir -p $(@D)

@@ -49,19 +49,18 @@ top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.
 
 The memory bus is defined in `design/bus_pkg.sv`.
 
-## Running a program on the board
+## Booting
 
-After configuration, and once the DDR3 is calibrated, the processor runs the boot ROM (`boot/loader.zasm`), which waits for a Zelf program on the
-serial port (115200 baud), copies it into DDR3 and starts it. The board's USB bridge provides the port.
+After configuration, and once the DDR3 is calibrated, the processor runs the boot ROM (`boot/loader.zasm`), which
+loads `KERNEL.ZLF` from the SD card into DDR3 and starts it, see "Programs and Booting" in the specification. Insert the
+card before reset. `tools/make_card.sh` (in the repository root) writes a card image. To put it on a card, replacing
+everything on it:
 
 ```bash
-make build/programs/hello.zlf                  # from tests/programs/hello.zasm
-tools/zload.py /dev/ttyACM0 build/programs/hello.zlf
+sudo dd if=card.img of=/dev/sdX bs=4M conv=fsync    # check the device name first
 ```
 
-The serial port's device name depends on your system. To load another program, press PROGRAM to configure the
-FPGA again. The keyboard is on the PS/2 socket PS1.
+The keyboard is on the PS/2 socket PS1. There is no VGA output in RTL yet, so the shell also sends what it shows over
+the serial port (115200 baud). `make test` boots the shell from a model of the card in `shell_tb`.
 
-To build the boot ROM and the test programs without Vivado, run `make test`. Opening the project in Vivado needs
-`build/loader.hex`, so run `make build/loader.hex` first.
-
+Opening the project in Vivado needs `build/loader.hex`, so run `make build/loader.hex` first.

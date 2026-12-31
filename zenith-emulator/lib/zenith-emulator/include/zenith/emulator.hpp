@@ -60,6 +60,14 @@ class Emulator {
 
     // copies a Zelf program into memory like the boot loader, and sets pc to its entry point
     [[nodiscard]] bool load_program(const std::vector<std::uint8_t>& zelf) noexcept;
+    // maps the code of a Zelf program as the boot ROM; reset() then starts there, as the processor does
+    [[nodiscard]] bool load_rom(const std::vector<std::uint8_t>& zelf) noexcept;
+    // removes the boot ROM, so that reset() starts at address 0 again
+    void unload_rom() noexcept;
+    // executes up to steps instructions from pc; false once the processor has stopped
+    [[nodiscard]] bool run(std::uint32_t steps);
+    // whether the keyboard is enabled and every event has been read
+    [[nodiscard]] bool keyboard_idle() const noexcept;
     // executes the instruction at pc; false once it jumps to itself or pc leaves memory
     [[nodiscard]] bool step_from_memory();
     // the contents of the storage device, kept across reset()
@@ -101,6 +109,8 @@ class Emulator {
     static constexpr std::size_t kInitialStackPointer = 0x80000;
     static constexpr std::size_t kCodeBase = 0x80000;
     static constexpr std::size_t kSectorSize = 512;
+    static constexpr std::uint64_t kRomBase = 0xFFFFFFFFF0000000ULL;
+    static constexpr std::size_t kRomSize = 4096;
     static constexpr std::uint64_t kUartStatusAddress = 0xFFFFFFFFFFA01000ULL;
     static constexpr std::uint64_t kUartTxDataAddress = kUartStatusAddress + 8;
     static constexpr std::uint32_t kUartTxReadyBit = 1U << 1U;
@@ -149,8 +159,11 @@ class Emulator {
     [[nodiscard]] bool read_device_register(std::uint64_t address, std::size_t width, std::uint64_t& value) noexcept;
     [[nodiscard]] bool write_device_register(std::uint64_t address, std::size_t width, std::uint64_t value);
     void read_sector() noexcept;
+    [[nodiscard]] bool read_rom(std::uint64_t address, std::size_t width, std::uint64_t& value) const noexcept;
 
     std::uint64_t pc = 0;
+    // empty, or kRomSize bytes
+    std::vector<std::uint8_t> rom;
     std::array<int64_t, 32> registers{};
     std::array<std::uint8_t, kMemorySize> memory{};
     std::array<std::uint8_t, kFramebufferSize> framebuffer{};
