@@ -10,7 +10,7 @@ ROM_BYTES = 4096
 
 def main():
     if len(sys.argv) != 3:
-        sys.exit("usage: zelf2hex.py <input.zelf> <output.hex>")
+        sys.exit("usage: zelf2hex.py <input.zlf> <output.hex>")
 
     with open(sys.argv[1], "rb") as file:
         image = file.read()

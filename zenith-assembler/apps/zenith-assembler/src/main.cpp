@@ -13,7 +13,7 @@
 using namespace zenith::assembler;
 
 int main(int argc, char* argv[]) {
-    constexpr const char* kOutputPath = "out.zelf";
+    constexpr const char* kOutputPath = "out.zlf";
     constexpr const char* kDefaultProgramName = "example";
 
     if (argc != 2) {

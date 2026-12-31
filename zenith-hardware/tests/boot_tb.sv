@@ -93,8 +93,8 @@ module boot_tb #(
     endtask
 
     initial begin
-        run("build/programs/hello.zelf", "Hello\n");
-        run("build/programs/compiled.zelf", "fib 144 sum 328350 big 7\n");
+        run("build/programs/hello.zlf", "Hello\n");
+        run("build/programs/compiled.zlf", "fib 144 sum 328350 big 7\n");
 
         if (failures == 0)
             $display("All boot tests passed.");

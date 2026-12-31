@@ -41,7 +41,7 @@ TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb
 ASSEMBLER := $(TOOLCHAIN)/zasm
 COMPILER  := $(TOOLCHAIN)/zcc
 LOADER    := $(BUILD)/loader.hex
-PROGRAMS  := $(BUILD)/programs/hello.zelf $(BUILD)/programs/compiled.zelf
+PROGRAMS  := $(BUILD)/programs/hello.zlf $(BUILD)/programs/compiled.zlf
 
 VFLAGS := --binary --timing --timescale 1ns/1ps -Wno-fatal -Wno-TIMESCALEMOD -j 0
 
@@ -65,24 +65,24 @@ $(COMPILER): $(wildcard ../zenith-compiler/*/*/src/*.cpp ../zenith-compiler/*/*/
 	$(HOSTENV) $(HOSTCXX) -std=c++20 -O1 -I ../zenith-compiler/lib/zenith-compiler/include \
 		../zenith-compiler/lib/zenith-compiler/src/zenith/*.cpp ../zenith-compiler/apps/zenith-compiler/src/main.cpp -o $@
 
-# the assembler writes out.zelf in the working directory
+# the assembler writes out.zlf in the working directory
 assemble = mkdir -p $(basename $@).d && cd $(basename $@).d && $(HOSTENV) $(abspath $(ASSEMBLER)) $(abspath $<) > /dev/null
 
-$(BUILD)/programs/%.zelf: tests/programs/%.zasm $(ASSEMBLER)
+$(BUILD)/programs/%.zlf: tests/programs/%.zasm $(ASSEMBLER)
 	$(assemble)
-	mv $(basename $@).d/out.zelf $@
+	mv $(basename $@).d/out.zlf $@
 
 $(BUILD)/programs/%.zasm: tests/programs/%.c $(COMPILER)
 	@mkdir -p $(@D)
 	$(HOSTENV) $(COMPILER) $< $@
 
-$(BUILD)/programs/%.zelf: $(BUILD)/programs/%.zasm $(ASSEMBLER)
+$(BUILD)/programs/%.zlf: $(BUILD)/programs/%.zasm $(ASSEMBLER)
 	$(assemble)
-	mv $(basename $@).d/out.zelf $@
+	mv $(basename $@).d/out.zlf $@
 
 $(LOADER): boot/loader.zasm tools/zelf2hex.py $(ASSEMBLER)
 	$(assemble)
-	$(HOSTENV) python3 tools/zelf2hex.py $(basename $@).d/out.zelf $@
+	$(HOSTENV) python3 tools/zelf2hex.py $(basename $@).d/out.zlf $@
 
 run-boot_tb run-boot_ddr_tb: $(LOADER) $(PROGRAMS)
 

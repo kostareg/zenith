@@ -54,8 +54,8 @@ After configuration, and once the DDR3 is calibrated, the processor runs the boo
 serial port (115200 baud), copies it into DDR3 and starts it. The board's USB bridge provides the port.
 
 ```bash
-make build/programs/hello.zelf                  # from tests/programs/hello.zasm
-tools/zload.py /dev/ttyACM0 build/programs/hello.zelf
+make build/programs/hello.zlf                  # from tests/programs/hello.zasm
+tools/zload.py /dev/ttyACM0 build/programs/hello.zlf
 ```
 
 The serial port's device name depends on your system. To load another program, press PROGRAM to configure the

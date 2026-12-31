@@ -53,8 +53,8 @@ console.log(assembler.version());
 
 ## Tools
 
-To analyze an outputted ZELF file (out.zelf by default), run:
+To analyze an outputted ZELF file (out.zlf by default), run:
 
 ```bash
-hexyl out.zelf --group-size 4 --endianness little
+hexyl out.zlf --group-size 4 --endianness little
 ```
