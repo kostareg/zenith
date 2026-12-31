@@ -3,6 +3,8 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <string>
+#include <string_view>
 #include <vector>
 
 #include "zenith/compiler.hpp"
@@ -13,20 +15,35 @@
 using namespace zenith::assembler;
 
 int main(int argc, char* argv[]) {
-    constexpr const char* kOutputPath = "out.zlf";
-    constexpr const char* kDefaultProgramName = "example";
+    std::string output_path = "out.zlf";
+    std::string program_name = "example";
+    const char* input_path = nullptr;
 
-    if (argc != 2) {
-        std::cerr << "usage: zenith-assembler-app <input.zasm>" << std::endl;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view argument = argv[i];
+        if (argument == "-o" && i + 1 < argc) {
+            output_path = argv[++i];
+        } else if (argument == "--name" && i + 1 < argc) {
+            program_name = argv[++i];
+        } else if (input_path == nullptr && argv[i][0] != '-') {
+            input_path = argv[i];
+        } else {
+            input_path = nullptr;
+            break;
+        }
+    }
+
+    if (input_path == nullptr) {
+        std::cerr << "usage: zenith-assembler-app [-o <output.zlf>] [--name <name>] <input.zasm>" << std::endl;
         return 1;
     }
 
     try {
-        std::cout << "Zenith assembler" << std::endl << "assembling " << argv[1] << std::endl;
+        std::cout << "Zenith assembler" << std::endl << "assembling " << input_path << std::endl;
 
-        std::ifstream file(argv[1], std::ios::binary);
+        std::ifstream file(input_path, std::ios::binary);
         if (!file) {
-            std::cerr << "failed to open input file: " << argv[1] << std::endl;
+            std::cerr << "failed to open input file: " << input_path << std::endl;
             return 1;
         }
 
@@ -38,21 +55,21 @@ int main(int argc, char* argv[]) {
         Compiler compiler(parser.parse());
         const ProgramImage compiled = compiler.compile_program();
 
-        const std::vector<std::uint8_t> zelf = Format(kDefaultProgramName, compiled).format();
+        const std::vector<std::uint8_t> zelf = Format(program_name, compiled).format();
 
-        std::ofstream output(kOutputPath, std::ios::binary);
+        std::ofstream output(output_path, std::ios::binary);
         if (!output) {
-            std::cerr << "failed to open output file: " << kOutputPath << std::endl;
+            std::cerr << "failed to open output file: " << output_path << std::endl;
             return 1;
         }
 
         output.write(reinterpret_cast<const char*>(zelf.data()), static_cast<std::streamsize>(zelf.size()));
         if (!output) {
-            std::cerr << "failed to write output file: " << kOutputPath << std::endl;
+            std::cerr << "failed to write output file: " << output_path << std::endl;
             return 1;
         }
 
-        std::cout << "wrote " << kOutputPath << " (" << zelf.size() << " bytes)" << std::endl;
+        std::cout << "wrote " << output_path << " (" << zelf.size() << " bytes)" << std::endl;
     } catch (const std::exception& error) {
         std::cerr << "assembly failed: " << error.what() << std::endl;
         return 1;
