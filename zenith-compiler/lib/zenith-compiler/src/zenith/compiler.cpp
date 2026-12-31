@@ -1332,6 +1332,9 @@ class CodeGenerator {
         }
 
         const auto function = functions.find(callee->name);
+        if (function == functions.end() && compile_builtin_call(callee->name, call)) {
+            return;
+        }
         if (function == functions.end()) {
             fail_at(call.callee->location, "unknown function '" + callee->name + "'");
         }
@@ -1350,6 +1353,32 @@ class CodeGenerator {
 
         emitter->emit("jal ra, " + function->second.label);
         move_register("t0", "a0");
+    }
+
+    // what the language cannot express, for loading programs:
+    //   __zenith_pc()            an address inside the running code
+    //   __zenith_jump(address)   continue at address, without returning
+    [[nodiscard]] bool compile_builtin_call(const std::string& name, const CallExpression& call) {
+        if (name == "__zenith_pc") {
+            if (!call.arguments.empty()) {
+                fail_at(call.callee->location, "__zenith_pc takes no arguments");
+            }
+            const std::string next_instruction = new_label();
+            emitter->emit("jal t0, " + next_instruction);
+            emitter->label(next_instruction);
+            return true;
+        }
+
+        if (name == "__zenith_jump") {
+            if (call.arguments.size() != 1) {
+                fail_at(call.callee->location, "__zenith_jump takes one argument");
+            }
+            compile_expression(*call.arguments.front());
+            emitter->emit("jalr zero, t0, 0");
+            return true;
+        }
+
+        return false;
     }
 
     void emit_binary_operation(

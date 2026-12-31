@@ -13,6 +13,16 @@ cmake --build --preset native-debug
 ./build/native-debug/apps/zenith-emulator/zenith-emulator-app
 ```
 
+Without arguments, the app executes instructions typed as hexadecimal. Given a Zelf program it runs it, printing what
+the program sends over the UART, until it halts. `--disk` attaches an image to the [block device](../../docs/v0.1.0.md#block-device):
+
+```bash
+zenith-emulator-app --disk disk.img program.zlf
+```
+
+`tests/fat32_test.sh` builds the toolchain and runs the FAT32 and program loading tests. It needs `mkfs.fat` and
+`mtools`.
+
 ## WebAssembly build
 
 Install and activate Emscripten first so the `EMSCRIPTEN` environment variable points at the SDK, then run:

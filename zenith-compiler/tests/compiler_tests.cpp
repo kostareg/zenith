@@ -200,4 +200,20 @@ TEST(Compiler, RejectsUnsupportedGlobalForms) {
     EXPECT_THROW(static_cast<void>(compiler.compile("struct Pair { int x; } pair; int main() { return 0; }")), std::runtime_error);
 }
 
+TEST(Compiler, EmitsProgramLoadingBuiltins) {
+    Compiler compiler;
+
+    const std::string assembly = compiler.compile(R"(
+int main() {
+  long here = __zenith_pc();
+  __zenith_jump(here);
+  return 0;
+}
+)");
+
+    EXPECT_NE(assembly.find("jal t0, "), std::string::npos);
+    EXPECT_NE(assembly.find("jalr zero, t0, 0"), std::string::npos);
+    EXPECT_THROW(static_cast<void>(compiler.compile("int main() { __zenith_jump(); return 0; }")), std::runtime_error);
+}
+
 } // namespace

@@ -10,3 +10,14 @@ this project is serving as a proof of concept and will be minimal.
 
 Some documentation for this library is provided inline with the code (see `stdio.h`'s `printf`, `printf_ints`), and
 it's all kept simple enough to understand by a quick read.
+
+## Storage and programs
+
+- `disk.h`: `disk_read` reads a sector from the block device.
+- `fat32.h`: `fat_mount`, then `fat_load(path, destination, capacity)` reads a file from a FAT32 volume.
+- `exec.h`: `exec(path)` replaces the running program with a Zelf executable from the volume. It does not return unless
+  it fails.
+
+Each of these includes the ones above it, and Zenith C has no include guards, so include only one. With `exec`, the
+calling program's code must be shorter than 256 KiB, and the loaded `.zlf` file at most 256 KiB.
+

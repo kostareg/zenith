@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <algorithm>
 #include <limits>
+#include <utility>
 
 namespace zenith::emulator {
 
@@ -117,6 +118,7 @@ bool Emulator::read_memory(std::uint64_t address, std::size_t width, std::uint64
     if (ok) return true;
 
     if (read_keyboard_register(address, width, value)) return true;
+    if (read_device_register(address, width, value)) return true;
 
     if (address >= kFramebufferPixelBase) {
         const auto offset = address - kFramebufferPixelBase;
@@ -149,10 +151,11 @@ bool Emulator::read_memory(std::uint64_t address, std::size_t width, std::uint64
     return read_framebuffer_register(kFramebufferStatusControlAddress, status, value);
 }
 
-bool Emulator::write_memory(std::uint64_t address, std::size_t width, std::uint64_t value) noexcept {
+bool Emulator::write_memory(std::uint64_t address, std::size_t width, std::uint64_t value) {
     if (write_little_endian(memory, address, width, value)) return true;
 
     if (write_keyboard_register(address, width, value)) return true;
+    if (write_device_register(address, width, value)) return true;
 
     if (address >= kFramebufferPixelBase) {
         const auto offset = address - kFramebufferPixelBase;
@@ -189,6 +192,112 @@ void Emulator::reset() {
     framebuffer_enabled = false;
     keyboard_enabled = false;
     keyboard_overflow = false;
+    disk_buffer.fill(0);
+    disk_sector = 0;
+    disk_error = false;
+    uart_output.clear();
+}
+
+// the UART transmitter and the block device; reads finish at once, so BUSY is never set
+bool Emulator::read_device_register(std::uint64_t address, std::size_t width, std::uint64_t& value) noexcept {
+    if (address >= kDiskBufferAddress && address - kDiskBufferAddress < kSectorSize) {
+        const auto offset = static_cast<std::size_t>(address - kDiskBufferAddress);
+        if (width > kSectorSize - offset) return false;
+
+        value = 0;
+        for (std::size_t i = 0; i < width; ++i) {
+            value |= static_cast<std::uint64_t>(disk_buffer[offset + i]) << (i * 8U);
+        }
+        return true;
+    }
+
+    if (width != 4) return false;
+
+    if (address == kUartStatusAddress) {
+        value = kUartTxReadyBit;
+    } else if (address == kDiskSectorAddress) {
+        value = disk_sector;
+    } else if (address == kDiskStatusAddress) {
+        value = (disk_error ? kDiskErrorBit : 0U) | (disk.empty() ? 0U : kDiskPresentBit);
+    } else {
+        return false;
+    }
+    return true;
+}
+
+bool Emulator::write_device_register(std::uint64_t address, std::size_t width, std::uint64_t value) {
+    if (address == kUartTxDataAddress) {
+        uart_output.push_back(static_cast<char>(value & 0xFFU));
+        return true;
+    }
+
+    if (width != 4) return false;
+
+    if (address == kDiskSectorAddress) {
+        disk_sector = static_cast<std::uint32_t>(value);
+        return true;
+    }
+    if (address == kDiskCommandAddress) {
+        if (static_cast<std::uint32_t>(value) == kDiskReadCommand) read_sector();
+        return true;
+    }
+    return false;
+}
+
+void Emulator::read_sector() noexcept {
+    disk_error = disk_sector >= disk.size() / kSectorSize;
+    if (disk_error) return;
+
+    const auto start = static_cast<std::size_t>(disk_sector) * kSectorSize;
+    std::copy_n(disk.begin() + static_cast<std::ptrdiff_t>(start), kSectorSize, disk_buffer.begin());
+}
+
+void Emulator::attach_disk(std::vector<std::uint8_t> image) noexcept {
+    disk = std::move(image);
+}
+
+std::string Emulator::take_uart_output() {
+    return std::exchange(uart_output, {});
+}
+
+bool Emulator::load_program(const std::vector<std::uint8_t>& zelf) noexcept {
+    constexpr std::size_t header_size = 40;
+    if (zelf.size() < header_size || zelf[0] != 'Z' || zelf[1] != 'E' || zelf[2] != 'L' || zelf[3] != 'F') {
+        return false;
+    }
+
+    const auto read_quad = [&zelf](std::size_t offset) noexcept {
+        std::uint64_t value = 0;
+        for (std::size_t i = 0; i < 8; ++i) {
+            value |= static_cast<std::uint64_t>(zelf[offset + i]) << (i * 8U);
+        }
+        return value;
+    };
+    const auto data_size = read_quad(16);
+    const auto code_size = read_quad(24);
+    const auto entry_offset = read_quad(32);
+
+    const auto body_size = zelf.size() - header_size;
+    if (data_size > kInitialStackPointer || data_size > body_size) return false;
+    if (code_size > kMemorySize - kCodeBase || code_size > body_size - data_size) return false;
+    if (entry_offset >= code_size) return false;
+
+    const auto data = zelf.begin() + static_cast<std::ptrdiff_t>(header_size);
+    const auto code = data + static_cast<std::ptrdiff_t>(data_size);
+    std::copy(data, code, memory.begin());
+    std::copy(code, code + static_cast<std::ptrdiff_t>(code_size), memory.begin() + kCodeBase);
+    pc = kCodeBase + entry_offset;
+    return true;
+}
+
+bool Emulator::step_from_memory() {
+    bool ok = false;
+    const auto instruction = static_cast<std::uint32_t>(read_little_endian(memory, pc, 4, ok));
+    if (!ok) return false;
+
+    const auto previous_pc = pc;
+    step(instruction);
+    return pc != previous_pc;
 }
 
 bool Emulator::load_data(const std::vector<std::uint8_t>& data) noexcept {

@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -57,6 +58,15 @@ class Emulator {
     [[nodiscard]] bool push_ps2_scan_code(std::uint8_t scan_code) noexcept;
     void step(uint32_t);
 
+    // copies a Zelf program into memory like the boot loader, and sets pc to its entry point
+    [[nodiscard]] bool load_program(const std::vector<std::uint8_t>& zelf) noexcept;
+    // executes the instruction at pc; false once it jumps to itself or pc leaves memory
+    [[nodiscard]] bool step_from_memory();
+    // the contents of the storage device, kept across reset()
+    void attach_disk(std::vector<std::uint8_t> image) noexcept;
+    // returns and clears the bytes sent over the UART
+    [[nodiscard]] std::string take_uart_output();
+
     [[nodiscard]] static std::string_view version() noexcept;
     [[nodiscard]] std::array<int64_t, 32> get_registers();
     [[nodiscard]] const std::array<std::uint8_t, kFramebufferSize>& get_framebuffer() const noexcept;
@@ -89,6 +99,18 @@ class Emulator {
     // todo: we actually have 1GiB memory
     static constexpr std::size_t kMemorySize = 1024 * 1024;
     static constexpr std::size_t kInitialStackPointer = 0x80000;
+    static constexpr std::size_t kCodeBase = 0x80000;
+    static constexpr std::size_t kSectorSize = 512;
+    static constexpr std::uint64_t kUartStatusAddress = 0xFFFFFFFFFFA01000ULL;
+    static constexpr std::uint64_t kUartTxDataAddress = kUartStatusAddress + 8;
+    static constexpr std::uint32_t kUartTxReadyBit = 1U << 1U;
+    static constexpr std::uint64_t kDiskSectorAddress = 0xFFFFFFFFFFA01100ULL;
+    static constexpr std::uint64_t kDiskCommandAddress = kDiskSectorAddress + 4;
+    static constexpr std::uint64_t kDiskStatusAddress = kDiskSectorAddress + 8;
+    static constexpr std::uint64_t kDiskBufferAddress = 0xFFFFFFFFFFA01200ULL;
+    static constexpr std::uint32_t kDiskReadCommand = 1;
+    static constexpr std::uint32_t kDiskErrorBit = 1U << 1U;
+    static constexpr std::uint32_t kDiskPresentBit = 1U << 2U;
     static constexpr std::uint64_t kFramebufferControlBase = 0xFFFFFFFFFFA01400ULL;
     static constexpr std::uint64_t kFramebufferResolutionAddress = kFramebufferControlBase;
     static constexpr std::uint64_t kFramebufferStatusControlAddress = kFramebufferControlBase + 4;
@@ -119,11 +141,14 @@ class Emulator {
     ) noexcept;
     [[nodiscard]] static std::uint64_t signed_divide(std::uint64_t lhs_bits, std::uint64_t rhs_bits, bool& ok) noexcept;
     [[nodiscard]] bool read_memory(std::uint64_t address, std::size_t width, std::uint64_t& value) noexcept;
-    [[nodiscard]] bool write_memory(std::uint64_t address, std::size_t width, std::uint64_t value) noexcept;
+    [[nodiscard]] bool write_memory(std::uint64_t address, std::size_t width, std::uint64_t value);
     [[nodiscard]] bool read_keyboard_register(std::uint64_t address, std::size_t width, std::uint64_t& value) noexcept;
     [[nodiscard]] bool write_keyboard_register(std::uint64_t address, std::size_t width, std::uint64_t value) noexcept;
     [[nodiscard]] std::uint32_t keyboard_status() const noexcept;
     [[nodiscard]] std::uint32_t pop_key_event() noexcept;
+    [[nodiscard]] bool read_device_register(std::uint64_t address, std::size_t width, std::uint64_t& value) noexcept;
+    [[nodiscard]] bool write_device_register(std::uint64_t address, std::size_t width, std::uint64_t value);
+    void read_sector() noexcept;
 
     std::uint64_t pc = 0;
     std::array<int64_t, 32> registers{};
@@ -135,6 +160,11 @@ class Emulator {
     bool framebuffer_enabled = false;
     bool keyboard_enabled = false;
     bool keyboard_overflow = false;
+    std::vector<std::uint8_t> disk;
+    std::array<std::uint8_t, kSectorSize> disk_buffer{};
+    std::uint32_t disk_sector = 0;
+    bool disk_error = false;
+    std::string uart_output;
 };
 
 } // namespace zenith::emulator
