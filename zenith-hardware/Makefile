@@ -17,6 +17,7 @@ TOOLCHAIN ?= $(BUILD)/toolchain
 KEYBOARD  := generated/keyboard_mmio_pkg.sv generated/keyboard_mmio.sv design/scan_code_decoder.sv design/keyboard.sv
 UART      := generated/uart_mmio_pkg.sv generated/uart_mmio.sv design/uart.sv
 SD        := design/bus_pkg.sv design/sd_card.sv
+VIDEO     := design/async_fifo.sv design/vga.sv design/framebuffer.sv
 GENERATED := $(filter generated/%,$(KEYBOARD) $(UART))
 CPU := design/alu_pkg.sv design/bus_pkg.sv design/instructions.sv design/arithmetic_logic_unit.sv \
 	design/register_file.sv design/load_store_unit.sv design/multiplier.sv design/divider.sv design/tensor_unit.sv design/cpu.sv
@@ -38,9 +39,10 @@ SRCS_boot_ddr_tb              := $(SRCS_boot_tb) tests/boot_tb.sv
 SRCS_sd_card_tb               := $(SD) tests/sd_card_model.sv
 SRCS_fat32_tb                 := $(SRCS_soc_tb) tests/sd_card_model.sv
 SRCS_shell_tb                 := $(SRCS_fat32_tb)
+SRCS_framebuffer_tb           := $(SRCS_soc_tb) design/axi_bridge.sv $(VIDEO) tests/axi_memory_model.sv
 SRCS_axi_bridge_tb            := design/bus_pkg.sv design/load_store_unit.sv design/axi_bridge.sv tests/axi_memory_model.sv
 
-TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb tensor_tb soc_tb keyboard_tb uart_tb boot_tb axi_bridge_tb boot_ddr_tb sd_card_tb fat32_tb shell_tb
+TESTS := arithmetic_logic_unit_tb muldiv_tb load_store_tb control_flow_tb cpu_tb tensor_tb soc_tb keyboard_tb uart_tb boot_tb axi_bridge_tb boot_ddr_tb sd_card_tb fat32_tb shell_tb framebuffer_tb
 
 # the toolchain, and the programs it builds: the boot ROM and the test programs
 ASSEMBLER := $(TOOLCHAIN)/zasm

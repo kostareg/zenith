@@ -33,11 +33,13 @@ module soc
     output logic sd_mosi,
     input  logic sd_miso,
     output logic sd_cs_n,
+    output logic fb_enable,
+    input  logic fb_vblank,     // from the display's clock
     output bus_req_t ram_req,
     input  bus_rsp_t ram_rsp
 );
-    localparam int DEVICES = 6;
-    localparam int RAM = 0, ROM = 1, KEYBOARD = 2, UART = 3, DISK = 4, DISK_BUFFER = 5;
+    localparam int DEVICES = 7;
+    localparam int RAM = 0, ROM = 1, KEYBOARD = 2, UART = 3, DISK = 4, DISK_BUFFER = 5, FRAMEBUFFER = 6;
 
     bus_req_t bus_req;
     bus_rsp_t bus_rsp;
@@ -51,15 +53,23 @@ module soc
         .bus_rsp(bus_rsp)
     );
 
+    // the pixel buffer, at the top of the address space, is the top of RAM
+    bus_req_t mapped_req;
+    always_comb begin
+        mapped_req = bus_req;
+        if (&bus_req.addr[63:32] && bus_req.addr[31:0] >= FB_PIXEL_BASE[31:0])
+            mapped_req.addr = {34'd0, bus_req.addr[29:0]};
+    end
+
     bus_interconnect #(
         .DEVICES(DEVICES),
         // one entry per device, the first in the list is the highest index
-        .BASE({DISK_BUFFER_BASE, DISK_BASE, UART_BASE, KEYBOARD_BASE, ROM_BASE, 64'd0}),
-        .MASK({~64'h1FF, MMIO_MASK, MMIO_MASK, MMIO_MASK, ~64'(ROM_BYTES - 1), ~64'(RAM_BYTES - 1)})
+        .BASE({FB_BASE, DISK_BUFFER_BASE, DISK_BASE, UART_BASE, KEYBOARD_BASE, ROM_BASE, 64'd0}),
+        .MASK({MMIO_MASK, ~64'h1FF, MMIO_MASK, MMIO_MASK, MMIO_MASK, ~64'(ROM_BYTES - 1), ~64'(RAM_BYTES - 1)})
     ) bus (
         .clock(clock),
         .reset(reset),
-        .bus_req(bus_req),
+        .bus_req(mapped_req),
         .bus_rsp(bus_rsp),
         .device_req(device_req),
         .device_rsp(device_rsp)
@@ -159,4 +169,28 @@ module soc
         .buffer_req(device_req[DISK_BUFFER]),
         .buffer_rsp(device_rsp[DISK_BUFFER])
     );
+
+    // framebuffer registers: RESOLUTION, and STATUS_CONTROL in the high half of the same word
+    (* ASYNC_REG = "TRUE" *) logic vblank_sync1, vblank_sync2;
+    logic fb_responding;
+    logic [63:0] fb_rdata;
+    bus_req_t fb_req;
+    assign fb_req = device_req[FRAMEBUFFER];
+
+    assign device_rsp[FRAMEBUFFER].ready = !fb_responding;
+    assign device_rsp[FRAMEBUFFER].valid = fb_responding;
+    assign device_rsp[FRAMEBUFFER].rdata = fb_rdata;
+
+    always_ff @(posedge clock) begin
+        vblank_sync1 <= fb_vblank;
+        vblank_sync2 <= vblank_sync1;
+        fb_responding <= 1'b0;
+        if (reset) begin
+            fb_enable <= 1'b0;
+        end else if (fb_req.valid && !fb_responding) begin
+            fb_responding <= 1'b1;
+            fb_rdata <= fb_req.addr[3] ? 64'd0 : {30'd0, fb_enable, vblank_sync2, FB_RESOLUTION};
+            if (fb_req.write && !fb_req.addr[3] && fb_req.strb[4]) fb_enable <= fb_req.wdata[33];
+        end
+    end
 endmodule

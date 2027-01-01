@@ -43,6 +43,9 @@ top of `scripts/fhs.nix`. Reports are written to `build/<top>/`.
 | `bus_interconnect` | address decoding, see the memory map in the specification |
 | `bus_to_apb` | connects 32-bit device registers to the bus |
 | `keyboard`, `uart` | peripherals |
+| `framebuffer` | clears the pixel buffer at reset, then reads each frame from DDR3, sharing it with the processor |
+| `vga` | 1920x1080 at 60 Hz timing and pixels, on its own 148.5 MHz clock |
+| `async_fifo` | carries pixel data from the DDR3 clock to the pixel clock |
 | `sd_card` | the block device: reads sectors from an SD card in SPI mode |
 | `scan_code_decoder` | PS/2 scan codes to the key events of `keyboard` |
 | `soc` | processor, memories and peripherals |
@@ -60,7 +63,7 @@ everything on it:
 sudo dd if=card.img of=/dev/sdX bs=4M conv=fsync    # check the device name first
 ```
 
-The keyboard is on the PS/2 socket PS1. There is no VGA output in RTL yet, so the shell also sends what it shows over
+The keyboard is on the PS/2 socket PS1 and the display on the VGA socket. The shell also sends what it shows over
 the serial port (115200 baud). `make test` boots the shell from a model of the card in `shell_tb`.
 
 Opening the project in Vivado needs `build/loader.hex`, so run `make build/loader.hex` first.

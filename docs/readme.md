@@ -47,7 +47,7 @@ This table is an estimation of the features remaining until the first "release-r
 | Filesystem Format          | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ✅     |
 | System Calls               | ✅       | N/A             | N/A               | N/A              | N/A          | N/A | ❌     |
 | MMIO                       | -       | -               | -                 | -                | -            | -   | -     |
-| ► Framebuffer (VGA)        | ✅       | ✅               | ✅                 | ❌                | ❌            | ✅   | N/A   |
+| ► Framebuffer (VGA)        | ✅       | ✅               | ✅                 | ✅                | ❌            | ✅   | N/A   |
 | ► Keyboard (PS/2)          | ✅       | ✅               | ✅                 | ✅                | ❌            | ✅   | N/A   |
 | ► Serial port (UART)       | ✅       | ❌               | ❌                 | ✅                | ❌            | ✅   | N/A   |
 | ► Mouse (PS/2)             | ✅       | ❌               | ❌                 | ❌                | ❌            | ✅   | N/A   |

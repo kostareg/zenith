@@ -21,6 +21,8 @@ module soc_tb #(
     logic uart_tx;
     logic sd_clk, sd_mosi, sd_cs_n;
     logic sd_miso = 1'b1;           // no card
+    logic fb_enable;
+    logic fb_vblank = 1'b0;         // no display
     bus_pkg::bus_req_t ram_req;
     bus_pkg::bus_rsp_t ram_rsp = '0;
     int failures = 0;

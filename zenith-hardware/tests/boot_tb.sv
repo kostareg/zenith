@@ -19,6 +19,8 @@ module boot_tb #(
     logic uart_tx;
     logic sd_clk, sd_mosi, sd_cs_n;
     logic sd_miso;
+    logic fb_enable;
+    logic fb_vblank = 1'b0;         // no display
     bus_pkg::bus_req_t ram_req;
     bus_pkg::bus_rsp_t ram_rsp;
     int failures = 0;
@@ -40,6 +42,9 @@ module boot_tb #(
         logic [29:0] axi_awaddr, axi_araddr;
         logic [511:0] axi_wdata, axi_rdata;
         logic [63:0] axi_wstrb;
+        logic [3:0] axi_arid = '0, axi_rid;
+        logic [7:0] axi_arlen = '0;
+        logic axi_rlast;
         axi_bridge bridge (.clock, .reset, .bus_req(ram_req), .bus_rsp(ram_rsp), .*);
         axi_memory_model memory (.*);
     end else begin : no_ddr

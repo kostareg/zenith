@@ -45,3 +45,16 @@ set_false_path -quiet -to [get_ports -quiet {sd_clk sd_cmd sd_d3}]
 set_false_path -quiet -from [get_ports -quiet {uart_rx ps1_1 ps1_5}]
 set_false_path -quiet -to [get_ports -quiet uart_tx]
 
+# VGA: 148.5 MHz pixels. The display has no timing relationship to the FPGA's clocks.
+set_property -quiet SLEW FAST [get_ports -quiet vga_*]
+set_false_path -quiet -to [get_ports -quiet {vga_r0 vga_r1 vga_g0 vga_g1 vga_g2 vga_b0 vga_b1 vga_hs vga_vs}]
+
+# Crossings between the controller's user clock and the pixel clock go through synchronisers
+# and Gray-coded pointers: bound their delay instead of timing them. The clocks exist only
+# once the controller is in the netlist, so synthesis skips these.
+set_max_delay -quiet -datapath_only 6.700 \
+    -from [get_clocks -quiet -of_objects [get_pins -quiet ddr3/ui_clk]] \
+    -to [get_clocks -quiet -of_objects [get_pins -quiet pixel_mmcm/CLKOUT0]]
+set_max_delay -quiet -datapath_only 6.700 \
+    -from [get_clocks -quiet -of_objects [get_pins -quiet pixel_mmcm/CLKOUT0]] \
+    -to [get_clocks -quiet -of_objects [get_pins -quiet ddr3/ui_clk]]

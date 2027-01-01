@@ -21,6 +21,9 @@ module axi_bridge_tb #(
     logic [29:0] axi_awaddr, axi_araddr;
     logic [511:0] axi_wdata, axi_rdata;
     logic [63:0] axi_wstrb;
+    logic [3:0] axi_arid = '0, axi_rid;
+    logic [7:0] axi_arlen = '0;
+    logic axi_rlast;
     int failures = 0;
 
     // addresses come from the processor's load/store unit

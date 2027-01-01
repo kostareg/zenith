@@ -4,7 +4,7 @@ import soc_pkg::*;
 
 // from reset to the kernel shell: the boot ROM loads the kernel from the card, commands are
 // typed over the PS/2 lines, and the output is read from the copy the shell sends over the UART.
-// There is no framebuffer yet, so what is drawn is discarded.
+// There is no display here, and the 1 MiB of RAM does not reach the framebuffer, so what is drawn is discarded.
 // Run from zenith-hardware, after make has built build/loader.hex and build/sd.
 module shell_tb;
 
@@ -18,6 +18,8 @@ module shell_tb;
     logic uart_rx = 1'b1;
     logic uart_tx;
     logic sd_clk, sd_mosi, sd_miso, sd_cs_n;
+    logic fb_enable;
+    logic fb_vblank = 1'b0;         // no display
     bus_pkg::bus_req_t ram_req;
     bus_pkg::bus_rsp_t ram_rsp = '0;
 

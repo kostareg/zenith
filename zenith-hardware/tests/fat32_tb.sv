@@ -17,6 +17,8 @@ module fat32_tb;
     logic uart_rx = 1'b1;
     logic uart_tx;
     logic sd_clk, sd_mosi, sd_miso, sd_cs_n;
+    logic fb_enable;
+    logic fb_vblank = 1'b0;         // no display
     bus_pkg::bus_req_t ram_req;
     bus_pkg::bus_rsp_t ram_rsp = '0;
     int failures = 0;

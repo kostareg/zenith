@@ -23,19 +23,20 @@ language model (such as SmolLM) on it unaided. It is primarily a learning projec
 - Hardware: in `zenith-hardware`, `make test` (Verilator) and `make build` (Vivado batch, checks timing).
 - CI is in `.github/workflows` and runs on pushes to `main` and on pull requests.
 
-## Hardware state (2026-12-30)
+## Hardware state (2026-12-31)
 
 - The CPU runs programs from DDR3 through an AXI bridge to the memory controller, on its 125 MHz user clock.
   A boot ROM loads `KERNEL.ZLF`, a shell, from the FAT32 card into memory at 0x80000; the stack grows down from there.
-  `tools/make_card.sh` writes a card image. There is no VGA in RTL, so the shell copies its output to the UART.
+  `tools/make_card.sh` writes a card image. The shell copies its output to the UART, for tests without a display.
+- VGA: 1920x1080 at 60 Hz from a framebuffer in the top of DDR3 (from 0x3FA11400), cleared by hardware at reset.
 - Peripherals in RTL: PS/2 keyboard (scan code set 2 to USB HID codes), UART, and a read-only block device
   on an SD card in SPI mode. Unmapped addresses read zero. There are no traps yet; divide by zero leaves `rd` unchanged, as in the emulator.
 - Multiply and divide take several cycles. The emulator's memory is 1 MiB.
-- `board_top` met timing in Vivado before the SD controller was added, and has not been rebuilt since. Nothing has run on a physical board.
+- `board_top`, with the SD controller and VGA, meets timing in Vivado. Nothing has run on a physical board.
 - Tensor instructions run in the emulator and in RTL simulation (`design/tensor_unit.sv`). `tld`/`tsd` take 16
   accesses of 8 bytes, far too slow for a model; a full-width DDR3 path is the next step. Zenith C cannot emit them.
   `tests/programs/tensor.zasm` and its expected bytes are shared by the RTL and emulator tests.
-- Not in RTL: system instructions, VGA, mouse, SD writes.
+- Not in RTL: system instructions, mouse, SD writes.
 - `zenith-libc` reads FAT32 (`fat32.h`) and runs programs from the card (`exec.h`); test both with
   `zenith-emulator/tests/fat32_test.sh`, and in simulation with `make test`.
 
